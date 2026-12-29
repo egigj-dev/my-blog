@@ -79,7 +79,7 @@ The site deploys from the root of `main` through GitHub Pages.
 
 ## Author
 
-**Egi Gjineci**, AI/ML Engineer at Credins Bank, Tirana, Albania.
+**Egi Gjineci**, AI/ML Engineer, Tirana, Albania.
 
 ## License
 
