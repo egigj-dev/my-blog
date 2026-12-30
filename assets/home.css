@@ -3,12 +3,12 @@
 :root {
     color-scheme: light;
     --bg: #fdfbfa; --ink: #2f1f2b; --soft: #6b5a66; --accent: #9a4766; --rule: #ece4e4; --card: #f9f3f2;
-    --line-0: #6f4560; --line-1: #ab5f7e; --line-2: #d18fa3; --line-3: #e5b09b; --dot: #b8698a; --core: #84586f;
+    --line-0: #6f4560; --line-1: #ab5f7e; --line-2: #d18fa3; --line-3: #e5b09b; --dot: #b8698a; --core: #84586f; --rest: .8;
 }
 :root[data-theme="dark"] {
     color-scheme: dark;
     --bg: #161118; --ink: #ddd2d7; --soft: #a4969f; --accent: #c993a4; --rule: #2d2730; --card: #1e1a21;
-    --line-0: #ad8a9d; --line-1: #a2708a; --line-2: #8a5d74; --line-3: #85665f; --dot: #b27f91; --core: #a0808f;
+    --line-0: #ad8a9d; --line-1: #a2708a; --line-2: #8a5d74; --line-3: #85665f; --dot: #b27f91; --core: #a0808f; --rest: .95;
 }
 
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
@@ -74,7 +74,7 @@ details li { margin: 6px 0; }
 .card { display: flex; align-items: center; gap: 24px; padding: 20px 24px; border: 1px solid var(--rule); border-radius: 22px; color: inherit; text-decoration: none; transition: background .2s; }
 .card:hover { background: var(--card); }
 /* The drawing moves slowly at rest and wakes up when the card is pointed at (assets/drawings.js) */
-.drawing { flex: none; display: grid; place-items: center; width: 176px; height: 116px; opacity: .72; transition: opacity .4s; }
+.drawing { flex: none; display: grid; place-items: center; width: 176px; height: 116px; opacity: var(--rest); transition: opacity .4s; }
 .drawing canvas { display: block; width: 100%; height: 100%; }
 .card:hover .drawing, .card:focus-visible .drawing { opacity: 1; }
 .icon { overflow: visible; width: 96px; height: 96px; }
