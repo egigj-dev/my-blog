@@ -255,14 +255,14 @@ function renderReadout(){
     var cur = Math.min(Math.floor(S.cursor), STEPS);
     el.readout.innerHTML = S.runs.map(function(r){
         return '<span style="color:'+r.opt.color+'">'+r.opt.label+'</span> '+r.hist[cur].toFixed(3);
-    }).join('<span class="lv-sep">·</span>');
+    }).join('<span class="viz-sep">·</span>');
 }
 
 function buildLegend(){
     el.legend.innerHTML = '';
     OPTS.forEach(function(o){
         var b = document.createElement('button');
-        b.className = 'lv-chip' + (S.on[o.key] ? ' on' : '');
+        b.className = 'viz-chip' + (S.on[o.key] ? ' on' : '');
         b.innerHTML = '<i style="background:'+o.color+'"></i>'+o.label;
         b.addEventListener('click', function(){
             S.on[o.key] = !S.on[o.key];
@@ -277,7 +277,7 @@ function buildStarts(){
     el.starts.innerHTML = '';
     STARTS.forEach(function(s, i){
         var b = document.createElement('button');
-        b.className = 'lv-chip' + (i===S.start ? ' on' : '');
+        b.className = 'viz-chip' + (i===S.start ? ' on' : '');
         b.textContent = s.label;
         b.addEventListener('click', function(){
             S.start = i;

@@ -1,0 +1,182 @@
+/* Article pages. The layout is the home page's (assets/home.css); the colors are the articles' own.
+   The colors are set once here. The charts read the same names, so they follow the theme too. */
+:root {
+    color-scheme: light;
+    --bg-dark: #ffffff; --bg-card: #f8f9fa; --text-primary: #2c3e50; --text-secondary: #5a6c7d; --accent: #3498db; --border: #e0e6ed;
+    --good: #1e8e4e; --bad: #d64545; --warn: #b8690a;
+    --line-0: #2c5a80; --line-1: #3a8cc4; --line-2: #76b4de; --line-3: #a9cfe9; --core: #2c5a80;
+    --mark-0: #2c5a80; --mark-1: #3498db; --mark-2: #8cc4e6; --mark-core: #2c5a80;
+}
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg-dark: #0f1e2e; --bg-card: #1a2e42; --text-primary: #e8f0f5; --text-secondary: #a0adb8; --accent: #00d9ff; --border: #2a3f5a;
+    --good: #4cc98a; --bad: #ff8585; --warn: #ffb04d;
+    --line-0: #8fe6f7; --line-1: #35b8d2; --line-2: #2f8aa5; --line-3: #3b6a85; --core: #8fd3e2;
+    --mark-0: #2f8aa5; --mark-1: #35b8d2; --mark-2: #8fe6f7; --mark-core: #8fe6f7;
+}
+:root { --soft: var(--text-secondary); --dot: var(--accent); --mono: "IBM Plex Mono", ui-monospace, monospace; }
+
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; }
+body {
+    margin: 0; background: var(--bg-dark); color: var(--text-primary); overflow-x: clip;
+    font: 400 18px/1.65 Fraunces, Georgia, serif; font-variation-settings: "SOFT" 100;
+}
+.wrap { max-width: 1184px; margin-inline: auto; padding-inline: 16px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+a { color: var(--accent); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+
+/* Top bar and footer, the same as on the home page */
+.bar { display: flex; align-items: center; gap: 4px 24px; padding-top: 20px; line-height: 1.5; }
+.bar .name { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-right: auto; font-size: 20px; font-weight: 480; color: inherit; text-decoration: none; }
+nav { display: flex; gap: 0 24px; font: 14px var(--mono); }
+nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); text-decoration: none; }
+nav a:hover { color: var(--accent); }
+.theme { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -12px; border: 0; background: none; color: var(--soft); cursor: pointer; }
+.theme:hover { color: var(--accent); }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 32px; margin-top: 72px; padding-block: 28px 44px; position: relative; line-height: 1.5; }
+footer::before { content: ""; position: absolute; top: 0; left: 16px; right: 16px; border-top: 1px solid var(--border); }
+footer strong { font-size: 21px; font-weight: 430; }
+footer p { margin: 2px 0 0; color: var(--soft); font: 13.5px var(--mono); }
+
+/* The opening: the drawing from the article's card, then its title */
+.article-header { margin-bottom: 52px; padding-top: 20px; text-align: center; }
+.drawing { display: block; width: min(100%, 420px); height: 220px; margin: 0 auto 8px; mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
+.drawing canvas { display: block; width: 100%; height: 100%; }
+h1 { max-width: 21em; margin: 0 auto 14px; font-size: clamp(29px, 4vw, 44px); font-weight: 330; line-height: 1.18; letter-spacing: -.015em; text-wrap: balance; }
+.article-category, .article-meta { color: var(--soft); font: 14px/1.5 var(--mono); }
+.article-category { margin-bottom: 14px; }
+.article-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 24px; }
+
+/* Words stay at a comfortable width; figures, tables and code may use more */
+.content { padding-inline: 16px; }
+.content > * { max-width: 700px; margin-inline: auto; }
+.content > .article-header, .content > .viz, .content > .chart-container, .content > .comparison-table, .content > .image-placeholder, .content > .architecture-diagram { max-width: 960px; }
+h2 { margin: 72px 0 16px; font-size: clamp(25px, 3vw, 32px); font-weight: 350; line-height: 1.25; letter-spacing: -.012em; text-wrap: balance; }
+.article-header + h2 { margin-top: 0; }
+h3 { margin: 40px 0 10px; font-size: 21px; font-weight: 480; line-height: 1.3; }
+p { margin: 0 0 20px; }
+ul, ol { margin: 0 0 20px; padding-left: 24px; }
+li { margin-bottom: 8px; }
+strong, b { font-weight: 560; }
+img { display: block; height: auto; border-radius: 16px; }
+
+/* Code */
+.code-block { margin-block: 26px; padding: 20px 24px; overflow-x: auto; border: 1px solid var(--border); border-radius: 16px; background: var(--bg-card); font: 14px/1.7 var(--mono); }
+.code-block pre { margin: 0; font: inherit; }
+/* code written straight into the box, with neither <pre> nor <br>, keeps its lines too */
+.code-block:not(:has(pre, br)) { white-space: pre; }
+code { padding: 1px 6px; border-radius: 6px; background: var(--bg-card); font: .86em var(--mono); }
+pre code, .code-block code { padding: 0; background: none; font-size: inherit; }
+
+/* Boxes: one outline and one corner for all of them, as on the home page's cards */
+.highlight-box, .example-box, .paper-info, .abstract-box, .conclusion, .architecture-summary, .architecture-diagram, .chart-container, .pros, .cons, .viz { border: 1px solid var(--border); border-radius: 22px; }
+.highlight-box, .example-box, .paper-info, .abstract-box, .architecture-summary { margin-block: 28px; padding: 20px 24px; background: var(--bg-card); }
+.highlight-box > :last-child, .example-box > :last-child, .paper-info > :last-child, .architecture-summary > :last-child, .conclusion > :last-child { margin-bottom: 0; }
+.paper-info p, .architecture-summary p { margin-bottom: 8px; }
+.paper-info, .architecture-summary { font-size: 17px; }
+.architecture-summary figcaption { margin-bottom: 8px; font-weight: 560; }
+.abstract-box { color: var(--soft); font-style: italic; }
+.abstract-box strong { display: block; margin-bottom: 6px; color: var(--text-primary); font-style: normal; }
+.conclusion { margin-block: 72px 0; padding: 28px 32px; background: var(--bg-card); }
+.conclusion h2 { margin: 0 0 12px; font-size: 27px; }
+
+.pros-cons { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-block: 28px; }
+.pros, .cons { padding: 20px 24px; }
+.panel-label, .pros h4, .cons h4 { margin: 0 0 8px; font-size: 18px; font-weight: 560; }
+.pros .panel-label, .pros h4 { color: var(--good); }
+.cons .panel-label, .cons h4 { color: var(--bad); }
+.pros ul, .cons ul { margin: 0; padding: 0; list-style: none; }
+.pros li, .cons li { margin: 0; padding: 5px 0 5px 24px; position: relative; font-size: 16.5px; line-height: 1.45; }
+.pros li::before, .cons li::before { position: absolute; left: 0; font-family: var(--mono); }
+.pros li::before { content: "+"; color: var(--good); }
+.cons li::before { content: "\2212"; color: var(--bad); }
+
+.step-number { display: inline-block; width: 32px; margin-right: 12px; border: 1px solid var(--accent); border-radius: 50%; color: var(--accent); font: 14px/30px var(--mono); text-align: center; }
+.result-badge { display: inline-block; padding: 2px 12px; border: 1px solid var(--good); border-radius: 16px; color: var(--good); font: 14px/1.7 var(--mono); }
+.references { color: var(--soft); font-size: 16px; }
+
+/* Tables */
+.comparison-table { width: 100%; margin-block: 32px; border: 1px solid var(--border); border-spacing: 0; border-radius: 22px; overflow: hidden; font-size: 16.5px; line-height: 1.45; }
+.comparison-table th, .comparison-table td { padding: 14px 20px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.comparison-table th { background: var(--bg-card); color: var(--soft); font: 14px/1.45 var(--mono); }
+.comparison-table tr:last-child td { border-bottom: 0; }
+.comparison-table td:first-child { font-weight: 480; }
+
+/* The layers of a network, as rows of blocks */
+.architecture-diagram { margin-block: 32px; padding: 24px; }
+.arch-row { display: flex; align-items: center; gap: 16px; margin: 10px 0; }
+.arch-block { flex: 1; padding: 14px 18px; border: 1px solid var(--border); border-radius: 16px; background: var(--bg-card); font-size: 16px; line-height: 1.45; }
+.block-label { color: var(--accent); font: 13.5px var(--mono); }
+.block-detail, .block-output { margin-top: 4px; color: var(--soft); font: 13.5px/1.5 var(--mono); }
+.arch-arrow { flex: none; color: var(--accent); font-size: 22px; }
+
+.chart-container { height: 440px; margin-block: 32px; padding: 20px 24px 64px; position: relative; }
+.chart-container p { margin: 8px 0 0; color: var(--soft); font-size: 15px; line-height: 1.4; }
+.image-placeholder { margin-block: 28px; }
+.image-placeholder img { width: 100%; }
+
+/* Interactive figures. All of them share this frame:
+     .viz > .viz-bar, .viz-panels > .viz-pane, .viz-readout, .viz-note */
+.viz { margin-block: 40px; overflow: hidden; }
+.viz-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 14px 20px; }
+.viz-bar, .viz-readout, .viz-tag, .viz-sub, .viz-chip, .viz-bar label { color: var(--soft); font: 13.5px/1.6 var(--mono); }
+.viz > * + * { border-top: 1px solid var(--border); }
+.viz-group { display: flex; flex-wrap: wrap; gap: 8px; }
+.viz-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 16px; border: 1px solid var(--border); border-radius: 20px; background: none; cursor: pointer; transition: color .2s, border-color .2s, background .2s; }
+.viz-btn { min-height: 40px; padding: 6px 18px; border: 1px solid var(--accent); border-radius: 20px; background: none; color: var(--accent); font: 13.5px/1.6 var(--mono); cursor: pointer; }
+.viz-btn:hover { background: var(--bg-card); }
+.viz-chip i { width: 9px; height: 9px; border-radius: 50%; opacity: .45; }
+.viz-chip.on i { opacity: 1; }
+.viz-chip:hover { color: var(--accent); }
+.viz-chip.on { border-color: var(--accent); background: var(--bg-card); color: var(--text-primary); }
+.viz-bar label { display: flex; align-items: center; gap: 10px; }
+.viz-bar label span { font-variant-numeric: tabular-nums; }
+.viz-bar label > span:last-child { min-width: 3.4em; color: var(--text-primary); }
+.viz select { align-self: flex-start; min-height: 40px; margin: 0 20px 14px; padding: 6px 14px; border: 1px solid var(--border); border-radius: 20px; background: var(--bg-card); color: var(--text-primary); font: 13.5px/1.6 var(--mono); }
+.viz input[type="range"] { width: 150px; accent-color: var(--accent); }
+.viz-panels { display: grid; grid-template-columns: 1.15fr 1fr; }
+.viz-pane { position: relative; display: flex; flex-direction: column; height: 380px; }
+.viz-pane + .viz-pane { border-left: 1px solid var(--border); }
+.viz-pane > svg { flex: 1; min-height: 0; width: 100%; }
+.viz > svg { display: block; width: 100%; max-width: 640px; height: auto; margin-inline: auto; }
+.viz svg { font-family: Fraunces, Georgia, serif; }
+.viz-tag { padding: 12px 20px 4px; }
+.viz-sub { padding: 0 20px 12px; line-height: 1.4; }
+.viz-readout { padding: 12px 20px; font-variant-numeric: tabular-nums; }
+.viz-readout b { color: var(--text-primary); font-weight: inherit; }
+.viz-note { margin: 0; padding: 16px 20px; color: var(--soft); font-size: 16px; line-height: 1.55; }
+.viz-note strong { color: var(--text-primary); }
+.viz-fallback { display: none; align-items: center; justify-content: center; height: 100%; padding: 24px; color: var(--soft); font-size: 16px; text-align: center; }
+.viz-sep { margin: 0 6px; opacity: .45; }
+.viz-good { color: var(--good); }
+.viz-bad, .viz-cross { color: var(--bad); }
+/* Activation Functions: the numbers and the slider sit in the corners of the plot */
+.viz-corner { position: absolute; z-index: 2; top: 12px; right: 20px; color: var(--soft); font: 13px/1.6 var(--mono); text-align: right; pointer-events: none; }
+.viz-corner b { color: var(--accent); font-weight: inherit; }
+.viz-pane > input { position: absolute; z-index: 2; top: 12px; left: 20px; }
+.viz-key { color: var(--soft); font: 13.5px var(--mono); }
+.viz-key span { margin-left: 18px; }
+.viz-key i { display: inline-block; width: 18px; margin-right: 8px; border-top: 2px solid var(--accent); vertical-align: middle; }
+.viz-key .dash { border-top: 2px dashed #ff9f1c; }
+.viz-warn { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); padding: 3px 14px; border: 1px solid var(--warn); border-radius: 16px; background: var(--bg-dark); color: var(--warn); font: 13px/1.6 var(--mono); white-space: nowrap; opacity: 0; transition: opacity .25s; pointer-events: none; }
+.viz-warn.on { opacity: 1; }
+.viz-unavailable { margin: 16px 20px; color: var(--soft); }
+
+@media (max-width: 760px) {
+    body { font-size: 17px; }
+    .viz-panels, .pros-cons { grid-template-columns: 1fr; }
+    .viz-pane { height: 300px; }
+    .viz-pane + .viz-pane { border-left: 0; border-top: 1px solid var(--border); }
+    .comparison-table { display: block; overflow-x: auto; }
+    .arch-row { flex-direction: column; align-items: stretch; }
+    .arch-arrow { align-self: center; transform: rotate(90deg); }
+    .drawing { height: 170px; }
+    h2 { margin-top: 56px; }
+    .conclusion { padding: 22px 24px; }
+}
+@media (max-width: 560px) {
+    .bar { flex-wrap: wrap; }
+    .bar nav { order: 3; flex-basis: 100%; }
+    .code-block { padding: 16px 18px; font-size: 13px; }
+}

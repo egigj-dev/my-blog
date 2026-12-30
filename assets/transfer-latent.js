@@ -221,8 +221,8 @@ function renderReadout(){
     var total = HEAD_PARAMS + BACKBONE_PARAMS;
     el.readout.innerHTML =
         'synthetic nearest-centroid accuracy on held-out points <b>' + (S.acc*100).toFixed(1) + '%</b>' +
-        ' <span class="tl-sep">&middot;</span> hypothetical linear-head model trainable parameters <b>' + trainable.toLocaleString() + '</b>' +
-        ' <span class="tl-dim">of ' + total.toLocaleString() + ' (' + (100*trainable/total).toFixed(1) + '%)</span>';
+        ' <span class="viz-sep">&middot;</span> hypothetical linear-head model trainable parameters <b>' + trainable.toLocaleString() + '</b>' +
+        ' <span>of ' + total.toLocaleString() + ' (' + (100*trainable/total).toFixed(1) + '%)</span>';
 }
 
 /* --------------------------------------------------------------------- boot */

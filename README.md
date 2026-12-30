@@ -23,7 +23,8 @@ assets/home.css         Homepage colors and layout
 assets/icons/           The still version of each card drawing, shown without JavaScript
 assets/viz-core.js      Shared helpers for the article visualizations
 assets/site.js          Shared theme (theme key, legacy migration, storage fallback)
-assets/site.css         Shared focus, responsive and reduced-motion styles
+assets/article.css      The design of every article: colors, layout, boxes and figures
+assets/site.css         Shared by all pages: skip link and reduced motion
 assets/*.js             One visualization module per article
 scripts/build.py        Checks the list and writes the homepage from it
 scripts/test_build.py   Tests for build.py

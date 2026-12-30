@@ -152,9 +152,9 @@ function buildA(){
         var sparse = Math.abs(la[0]) < 1e-9 || Math.abs(la[1]) < 1e-9;
         el.geoNote.innerHTML =
             'L1 &rarr; (' + la[0].toFixed(3) + ', ' + la[1].toFixed(3) + ')' +
-            (sparse ? ' <b class="rg-hit">exactly zero &mdash; sparse</b>' : '') +
-            '<span class="rg-sep">·</span>L2 &rarr; (' + rg[0].toFixed(3) + ', ' + rg[1].toFixed(3) + ')' +
-            ' <span class="rg-dim">ridge solution</span>';
+            (sparse ? ' <b>exactly zero &mdash; sparse</b>' : '') +
+            '<span class="viz-sep">·</span>L2 &rarr; (' + rg[0].toFixed(3) + ', ' + rg[1].toFixed(3) + ')' +
+            ' <span>ridge solution</span>';
     }
     return { resize:resize, draw:draw };
 }
@@ -233,7 +233,7 @@ function buildB(){
         var label = S.mode==='l1' ? 'weights driven to exactly zero'
                   : S.mode==='l2' ? 'schematic shrinkage; not fitted network weights'
                   : 'units masked at random each pass';
-        el.netNote.innerHTML = '<b>'+alive.length+' / '+TOTAL+'</b> weights active <span class="rg-dim">&mdash; '+label+'</span>';
+        el.netNote.innerHTML = '<b>'+alive.length+' / '+TOTAL+'</b> weights active <span>&mdash; '+label+'</span>';
     }
     return { resize:resize, draw:draw };
 }
@@ -270,7 +270,7 @@ function start(){
 
     [['l1','L1 (lasso)'],['l2','L2 (ridge)'],['drop','Dropout']].forEach(function(m){
         var b = document.createElement('button');
-        b.className = 'rg-chip' + (m[0]===S.mode ? ' on' : '');
+        b.className = 'viz-chip' + (m[0]===S.mode ? ' on' : '');
         b.textContent = m[1];
         b.addEventListener('click', function(){
             S.mode = m[0];

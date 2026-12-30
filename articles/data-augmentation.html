@@ -5,340 +5,52 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Automated Data Augmentation: A Beginner's Guide</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..600,100;1,9..144,300..600,100&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
     <meta name="description" content="Image augmentation, Dataset integration, AutoAugment and RandAugment with preprocessing guidance.">
     <meta property="og:title" content="Automated Data Augmentation: A Beginner's Guide">
     <meta property="og:description" content="Image augmentation, Dataset integration, AutoAugment and RandAugment with preprocessing guidance.">
     <meta property="og:type" content="article">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        :root {
-            --bg-dark: #0f1e2e;
-            --bg-card: #1a2e42;
-            --text-primary: #e8f0f5;
-            --text-secondary: #a0adb8;
-            --accent: #00d9ff;
-            --border: #2a3f5a;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
-            background: var(--bg-dark);
-            color: var(--text-primary);
-            line-height: 1.7;
-        }
-
-        body.light-mode {
-            --bg-dark: #ffffff;
-            --bg-card: #f8f9fa;
-            --text-primary: #2c3e50;
-            --text-secondary: #5a6c7d;
-            --accent: #3498db;
-            --border: #e0e6ed;
-        }
-
-        .theme-toggle {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            z-index: 1000;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            color: var(--text-primary);
-            padding: 10px 14px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 0.9rem;
-            transition: all 0.3s ease;
-        }
-
-        .theme-toggle:hover {
-            border-color: var(--accent);
-        }
-
-        .back-link {
-            position: fixed;
-            top: 20px;
-            left: 20px;
-            z-index: 1000;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            color: var(--accent);
-            padding: 10px 14px;
-            border-radius: 6px;
-            text-decoration: none;
-            font-size: 0.9rem;
-            transition: all 0.3s ease;
-        }
-
-        .back-link:hover {
-            border-color: var(--accent);
-        }
-
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 4rem 2rem;
-        }
-
-        .article-header {
-            margin-bottom: 3rem;
-            padding-bottom: 2rem;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .article-category {
-            color: var(--accent);
-            font-size: 0.85rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 1rem;
-        }
-
-        .article-header h1 {
-            font-size: 2.5rem;
-            margin-bottom: 1rem;
-            line-height: 1.2;
-        }
-
-        .article-meta {
-            display: flex;
-            gap: 2rem;
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-            flex-wrap: wrap;
-        }
-
-        .content {
-            margin-bottom: 3rem;
-        }
-
-        h2 {
-            font-size: 1.8rem;
-            margin-top: 2.5rem;
-            margin-bottom: 1.5rem;
-            color: var(--text-primary);
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 1rem;
-        }
-
-        h3 {
-            font-size: 1.3rem;
-            margin-top: 2rem;
-            margin-bottom: 1rem;
-            color: var(--text-primary);
-        }
-
-        p {
-            margin-bottom: 1.3rem;
-            color: var(--text-primary);
-            line-height: 1.8;
-        }
-
-        a {
-            color: var(--accent);
-            text-decoration: none;
-        }
-
-        a:hover {
-            text-decoration: underline;
-        }
-
-        ul, ol {
-            margin-left: 1.5rem;
-            margin-bottom: 1.3rem;
-        }
-
-        li {
-            margin-bottom: 0.8rem;
-            color: var(--text-primary);
-        }
-
-        .image-placeholder {
-            width: 100%;
-            aspect-ratio: 16/9;
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1rem;
-            color: white;
-            margin: 2rem 0;
-            font-weight: 500;
-        }
-
-        .code-block {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-left: 3px solid var(--accent);
-            padding: 1.5rem;
-            border-radius: 6px;
-            overflow-x: auto;
-            margin: 1.5rem 0;
-            font-family: 'Monaco', 'Menlo', monospace;
-            font-size: 0.85rem;
-            line-height: 1.6;
-            white-space: pre;
-            word-break: normal;
-            overflow-wrap: normal;
-        }
-
-        .example-box {
-            background: rgba(0, 217, 255, 0.1);
-            border-left: 3px solid var(--accent);
-            padding: 1.3rem;
-            border-radius: 6px;
-            margin: 1.5rem 0;
-            color: var(--text-primary);
-        }
-
-        .example-box strong {
-            color: var(--accent);
-        }
-
-        .step-number {
-            display: inline-block;
-            width: 30px;
-            height: 30px;
-            background: var(--accent);
-            color: var(--bg-dark);
-            border-radius: 50%;
-            text-align: center;
-            line-height: 30px;
-            font-weight: bold;
-            margin-right: 0.8rem;
-            font-size: 0.9rem;
-        }
-
-        .conclusion {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            padding: 2rem;
-            border-radius: 6px;
-            margin: 2.5rem 0;
-        }
-
-        .conclusion h2 {
-            margin-top: 0;
-            border: none;
-            padding: 0;
-        }
-
-        .comparison-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 2rem 0;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            overflow: hidden;
-        }
-
-        .comparison-table th,
-        .comparison-table td {
-            padding: 1.2rem;
-            text-align: left;
-            border-bottom: 1px solid var(--border);
-            font-size: 0.95rem;
-        }
-
-        .comparison-table th {
-            background: rgba(0, 217, 255, 0.1);
-            font-weight: 600;
-            color: var(--accent);
-        }
-
-        .comparison-table tr:last-child td {
-            border-bottom: none;
-        }
-
-        @media (max-width: 768px) {
-            .container {
-                padding: 2rem 1rem;
-            }
-
-            .article-header h1 {
-                font-size: 1.8rem;
-            }
-
-            h2 {
-                font-size: 1.4rem;
-            }
-
-            .back-link, .theme-toggle {
-                padding: 8px 12px;
-                font-size: 0.85rem;
-            }
-
-            .back-link {
-                left: 10px;
-            }
-
-            .theme-toggle {
-                right: 10px;
-            }
-        }
-
-        body.light-mode .comparison-table th {
-            background: rgba(52, 152, 219, 0.1);
-        }
-
-        body.light-mode .example-box {
-            background: rgba(52, 152, 219, 0.1);
-            border-left-color: #3498db;
-        }
-
-        /* --- Augmentation prism & margin expansion --- */
-        .am { margin: 2.5rem 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
-        .am-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: .8rem 1.1rem; border-bottom: 1px solid var(--border); }
-        .am-chip { background: transparent; border: 1px solid var(--border); color: var(--text-secondary); cursor: pointer; font-family: inherit; font-size: .78rem; padding: .3rem .75rem; border-radius: 5px; opacity: .55; transition: opacity .2s, color .2s, border-color .2s; }
-        .am-chip.on { opacity: 1; color: var(--accent); border-color: var(--accent); }
-        .am-panels { display: grid; grid-template-columns: 1fr 1fr; }
-        .am-pane { position: relative; height: 340px; }
-        .am-pane + .am-pane { border-left: 1px solid var(--border); }
-        .am-pane svg { display: block; width: 100%; height: 100%; }
-        .am-tag { position: absolute; top: 10px; left: 14px; font-size: .68rem; letter-spacing: .09em; text-transform: uppercase; color: var(--text-secondary); opacity: .75; pointer-events: none; }
-        .am-sub { position: absolute; bottom: 10px; left: 14px; right: 14px; font-size: .68rem; color: var(--text-secondary); opacity: .7; pointer-events: none; }
-        .am-readout { padding: .6rem 1.1rem; border-top: 1px solid var(--border); font-size: .8rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-        .am-readout b { color: var(--text-primary); }
-        .am-sep { opacity: .35; margin: 0 .5rem; }
-        .am-dim { opacity: .65; }
-        .am-good { color: #06d6a0; }
-        .am-bad { color: #ff6b6b; }
-        .am-note { padding: .85rem 1.1rem; border-top: 1px solid var(--border); font-size: .8rem; color: var(--text-secondary); line-height: 1.65; margin: 0; }
-        .am-note strong { color: var(--text-primary); }
-        .am-range { display: flex; align-items: center; gap: .55rem; font-size: .78rem; color: var(--text-secondary); }
-        .am-range input { accent-color: var(--accent); width: 130px; }
-        .am-range > span:last-child { color: var(--text-primary); min-width: 2.2em; font-variant-numeric: tabular-nums; }
-        @media (max-width: 760px) { .am-panels { grid-template-columns: 1fr; } .am-pane + .am-pane { border-left: none; border-top: 1px solid var(--border); } .am-pane { height: 290px; } }
-
-    </style>
     <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/article.css">
     <script src="../assets/site.js"></script>
 </head>
 <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
-    <a href="../index.html" class="back-link">← Back to Blog</a>
-    <button class="theme-toggle" id="themeToggle">Light Mode</button>
 
-    <div class="container">
+    <header class="bar wrap">
+        <a href="../index.html" class="name">
+            <svg class="mark" width="30" height="30" viewBox="-50 -50 100 100" aria-hidden="true">
+                <radialGradient id="mark" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="48"><stop offset=".1" stop-color="var(--mark-0)"/><stop offset=".55" stop-color="var(--mark-1)"/><stop offset="1" stop-color="var(--mark-2)"/></radialGradient>
+                <g fill="url(#mark)"><path id="petal-shape" d="M5 0Q10.3 -1.7 12.9 -2.5Q15.5 -3.3 18 -4Q20.6 -4.6 23 -4.8Q25.5 -5 27.9 -4.6Q30.3 -4.2 32.5 -3.2Q34.6 -2.1 36.5 -0.4Q38.3 1.4 39.6 3.6Q41 5.9 41.7 8.4Q42.4 11 42.5 13.5Q42.6 16.1 42.2 18.4Q41.8 20.8 40.9 22.7Q40.1 24.6 40.1 24.6Q40.1 24.6 39 25.9Q37.8 27.3 36.6 28Q35.3 28.8 34.1 28.9Q32.8 29 31.6 28.5Q30.5 28 29.4 26.9Q28.3 25.9 27.2 24.3Q26.2 22.7 25.2 20.7Q24.1 18.8 22.9 16.5Q21.7 14.3 20.2 12Q18.7 9.7 16.8 7.6Q14.9 5.5 12.6 3.9Q10.2 2.3 7.6 1.1Z" transform="rotate(24)"/><use href="#petal-shape" transform="rotate(60)"/><use href="#petal-shape" transform="rotate(120)"/><use href="#petal-shape" transform="rotate(180)"/><use href="#petal-shape" transform="rotate(240)"/><use href="#petal-shape" transform="rotate(300)"/></g>
+                <circle r="6.5" fill="var(--mark-core)"/>
+            </svg>
+            AI / ML Blog
+        </a>
+        <nav aria-label="Main">
+            <a href="../index.html#topics">Topics</a>
+            <a href="../index.html#articles">Articles</a>
+            <a href="https://github.com/egigj-dev/my-blog">GitHub</a>
+        </nav>
+        <button type="button" class="theme" id="themeBtn" aria-label="Switch theme">
+            <svg width="18" height="18" viewBox="-1 -1 17 17" fill="none" aria-hidden="true"><path id="themeIco" d="M7.5 1.5A6 6 0 1012.5 13 4.5 4.5 0 017.5 1.5z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        </button>
+    </header>
+
+    <main>
         <article class="content" id="main-content">
-            <div class="article-header">
+            <header class="article-header">
+                <span class="drawing" data-drawing="augmentation"></span>
                 <div class="article-category">Data Augmentation</div>
                 <h1>Automated Data Augmentation: A Beginner's Guide</h1>
                 <div class="article-meta">
                     <span>Updated February 2026</span>
                     <span>18 min read</span>
                 </div>
-            </div>
+            </header>
 
             <p>Schematic illustration: its “Training Results” curves are decorative, not measured outcomes. The image includes new subjects/views that ordinary crop, flip and color transforms cannot create. Provenance and permissions are not documented in this repository.</p><div class="image-placeholder">
                 <img src="../assets/data-aug-example.png" alt="Schematic augmentation illustration with decorative training curves" width="850" height="500">
@@ -376,20 +88,20 @@
                 <strong>Real Example:</strong> If you train on 100 images of cats showing only side views, your model may fail on a front-view cat. Rotating or flipping a 2D image does not fix this, because it cannot create a new 3D viewpoint. Those transforms teach tolerance to in-plane tilt and mirror orientation. To cover front views, you need real front-view images.
             </div>
 
-            <div class="am" id="am">
-                <div class="am-bar">
-                    <div class="am-transforms" id="am-transforms" style="display:flex;gap:.4rem;flex-wrap:wrap"></div>
-                    <label class="am-range">Copies per sample
+            <div class="viz" id="am">
+                <div class="viz-bar">
+                    <div class="viz-group" id="am-transforms"></div>
+                    <label>Copies per sample
                         <input type="range" id="am-copies" min="0" max="12" step="1" aria-label="Augmented copies per sample">
                         <span id="am-copiesv"></span>
                     </label>
                 </div>
-                <div class="am-panels">
-                    <div class="am-pane"><div class="am-tag">Sample cloud</div><svg id="am-prism" aria-label="Training samples and their synthetic copies"></svg><div class="am-sub" id="am-cloudnote"></div></div>
-                    <div class="am-pane"><div class="am-tag">Decision boundary</div><svg id="am-plot" aria-label="1-NN decision boundary"></svg></div>
+                <div class="viz-panels">
+                    <div class="viz-pane"><div class="viz-tag">Sample cloud</div><svg id="am-prism" aria-label="Training samples and their synthetic copies"></svg><div class="viz-sub" id="am-cloudnote"></div></div>
+                    <div class="viz-pane"><div class="viz-tag">Decision boundary</div><svg id="am-plot" aria-label="1-NN decision boundary"></svg></div>
                 </div>
-                <div class="am-readout" id="am-readout"></div>
-                <strong>The dataset is illustrative</strong> &mdash; ten synthetic samples in two dimensions, because a decision boundary cannot be drawn in more.
+                <div class="viz-readout" id="am-readout"></div>
+                <p class="viz-note"><strong>The dataset is illustrative</strong> &mdash; ten synthetic samples in two dimensions, because a decision boundary cannot be drawn in more.
                 <strong>The numbers are measured on that synthetic dataset only.</strong> The classifier is 1-nearest-neighbour, and the accuracy beside it is scored on 1000 held-out synthetic samples it never saw during fitting. They illustrate the principle and say nothing about the size of the effect on real images.
                 Augmentation is worth exactly as much as the invariance it encodes. <em>Along arc</em> slides a sample along the curve it was generated from &mdash; a real symmetry of this data &mdash; and pulls held-out accuracy from 79.9% up to roughly 90.7%. Switch it off and turn on <em>Mirror</em>: reflection is not a symmetry here, and the same number falls off a cliff. <em>Jitter</em> leaves the number where it started (79.2%), and <em>Rotate</em> stumbles into a smaller gain (84.2%) &mdash; real, but less than half of what the transform that actually matches the data buys you.
                 Training and evaluation noise ranges differ, so this toy comparison is not an iid benchmark.
@@ -885,7 +597,21 @@ for epoch in range(10):
                 </p>
             </div>
         </article>
-    </div>
+    </main>
+
+    <footer class="wrap">
+        <div>
+            <strong>Egi Gjineci</strong>
+            <p>AI/ML Engineer, Tirana, Albania</p>
+        </div>
+        <nav aria-label="Contact">
+            <a href="https://www.linkedin.com/in/egi-g-719a6b201/">LinkedIn</a>
+            <a href="https://github.com/egigj-dev">GitHub</a>
+            <a href="mailto:egigj.dev@gmail.com">Email</a>
+        </nav>
+    </footer>
+
+    <script src="../assets/drawings.js"></script>
 
     <script src="../assets/viz-core.js"></script>
     <script src="../assets/augmentation-margin.js"></script>

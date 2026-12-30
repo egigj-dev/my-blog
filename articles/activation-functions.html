@@ -13,313 +13,46 @@
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..600,100;1,9..144,300..600,100&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-
-        /* Variable NAMES are load-bearing: viz-core.js reads --accent,
-           --bg-card, --border, --text-primary and --text-secondary to theme
-           every interactive on the page. Values change, names must not. */
-        :root {
-            --bg-dark:        #07111e;
-            --bg-card:        #0c1928;
-            --border:         rgba(255,255,255,0.07);
-            --text-primary:   #d6e8f2;
-            --text-secondary: #6b8fa8;
-            --accent:         #00d4b8;
-            --text-tertiary:  #3a5570;
-            --gold:           #f0a500;
-            --violet:         #a78bfa;
-        }
-        body.light-mode {
-            --bg-dark:        #f4f7fb;
-            --bg-card:        #ffffff;
-            --border:         rgba(0,0,0,0.09);
-            --text-primary:   #16242f;
-            --text-secondary: #4a6072;
-            --accent:         #0a9e8a;   /* darkened for contrast on light */
-            --text-tertiary:  #8fa5b5;
-        }
-
-        html { scroll-behavior: smooth; }
-
-        body {
-            font-family: 'Lora', Georgia, serif;
-            background: var(--bg-dark);
-            color: var(--text-primary);
-            line-height: 1.8;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            overflow-x: hidden;
-            -webkit-font-smoothing: antialiased;
-            transition: background .3s, color .3s;
-        }
-        body::before {
-            content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
-        }
-        body.light-mode::before { opacity: .5; }
-
-        .blob { position: fixed; border-radius: 50%; filter: blur(130px); pointer-events: none; z-index: 0; }
-        .blob-1 { width: 480px; height: 480px; background: rgba(0,212,184,.06); top: -170px; left: -120px; }
-        .blob-2 { width: 380px; height: 380px; background: rgba(240,165,0,.04); bottom: 80px; right: -90px; }
-        body.light-mode .blob { opacity: .5; }
-
-        /* ---------- NAV ---------- */
-        nav {
-            position: sticky; top: 0; z-index: 100;
-            background: color-mix(in srgb, var(--bg-dark) 88%, transparent);
-            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-            border-bottom: 1px solid var(--border);
-            padding: 0 2rem; height: 62px;
-            display: flex; align-items: center; justify-content: space-between;
-        }
-        @supports not (background: color-mix(in srgb, red 50%, blue)) { nav { background: var(--bg-dark); } }
-        .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
-        .logo-mark {
-            width: 33px; height: 33px; flex-shrink: 0;
-            border: 1.5px solid var(--accent); border-radius: 8px;
-            display: flex; align-items: center; justify-content: center;
-            background: rgba(0,212,184,.06);
-        }
-        .logo-mark svg { width: 17px; height: 17px; }
-        .logo-text {
-            font-family: 'Syne', sans-serif; font-weight: 800;
-            font-size: .87rem; letter-spacing: .04em; color: var(--text-primary);
-        }
-        .logo-text span { color: var(--accent); }
-        .nav-right { display: flex; align-items: center; gap: .5rem; }
-        .back-link, .theme-toggle {
-            font-family: 'Syne', sans-serif; font-weight: 600;
-            font-size: .76rem; letter-spacing: .05em; text-transform: uppercase;
-            color: var(--text-secondary); text-decoration: none; cursor: pointer;
-            background: transparent; border: 1px solid var(--border);
-            padding: .42rem .85rem; border-radius: 7px;
-            transition: color .2s, border-color .2s;
-        }
-        .back-link:hover, .theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
-
-        /* ---------- LAYOUT ---------- */
-        .container {
-            position: relative; z-index: 1;
-            max-width: 720px; margin: 0 auto; width: 100%;
-            padding: 3.5rem 2rem 5rem;
-        }
-
-        /* ---------- ARTICLE HEADER ---------- */
-        .article-header { margin-bottom: 3rem; }
-        .article-category {
-            display: inline-flex; align-items: center; gap: 8px;
-            font-family: 'JetBrains Mono', monospace; font-size: .68rem; font-weight: 500;
-            letter-spacing: .14em; text-transform: uppercase; color: var(--accent);
-            background: rgba(0,212,184,.08); border: 1px solid rgba(0,212,184,.2);
-            padding: .3rem .85rem; border-radius: 20px; margin-bottom: 1.6rem;
-        }
-        .article-header h1 {
-            font-family: 'Lora', serif; font-weight: 500;
-            font-size: clamp(2rem, 5vw, 3rem); line-height: 1.18;
-            letter-spacing: -.022em; color: var(--text-primary); margin-bottom: 1.2rem;
-        }
-        .article-meta {
-            display: flex; gap: 1.4rem; flex-wrap: wrap;
-            font-family: 'JetBrains Mono', monospace; font-size: .72rem;
-            letter-spacing: .04em; color: var(--text-tertiary);
-            padding-top: 1.2rem; border-top: 1px solid var(--border);
-        }
-
-        /* ---------- PROSE ---------- */
-        .content { font-size: 1.05rem; }
-        .content > p { margin-bottom: 1.5rem; color: var(--text-primary); opacity: .92; }
-        .content > p:first-of-type::first-letter {
-            float: left; font-size: 3.3rem; line-height: .88;
-            padding: .28rem .7rem 0 0; color: var(--accent); font-weight: 600;
-        }
-        h2 {
-            font-family: 'Lora', serif; font-weight: 500;
-            font-size: clamp(1.45rem, 3vw, 1.9rem); letter-spacing: -.015em;
-            color: var(--text-primary);
-            margin: 3.2rem 0 1.1rem; padding-top: 1.6rem;
-            border-top: 1px solid var(--border);
-            position: relative;
-        }
-        h2::before {
-            content: ''; position: absolute; top: -1px; left: 0;
-            width: 46px; height: 2px; background: var(--accent);
-        }
-        h3 {
-            font-family: 'Syne', sans-serif; font-weight: 700;
-            font-size: 1.08rem; letter-spacing: .01em;
-            color: var(--text-primary); margin: 2.2rem 0 .8rem;
-        }
-        a { color: var(--accent); text-decoration: none; border-bottom: 1px solid rgba(0,212,184,.3); transition: border-color .2s; }
-        a:hover { border-bottom-color: var(--accent); }
-        strong { font-weight: 600; color: var(--text-primary); }
-        em { font-style: italic; }
-        ul, ol { margin: 0 0 1.5rem 1.3rem; }
-        li { margin-bottom: .55rem; color: var(--text-primary); opacity: .92; }
-
-        /* ---------- CODE ---------- */
-        .code-block {
-            font-family: 'JetBrains Mono', monospace; font-size: .82rem; line-height: 1.7;
-            background: var(--bg-card); border: 1px solid var(--border);
-            border-left: 2px solid var(--accent);
-            border-radius: 8px; padding: 1.15rem 1.3rem;
-            margin: 1.8rem 0; overflow-x: auto; white-space: pre;
-            color: var(--text-primary);
-        }
-        code { font-family: 'JetBrains Mono', monospace; font-size: .87em;
-               background: var(--bg-card); border: 1px solid var(--border);
-               padding: .1rem .38rem; border-radius: 4px; color: var(--accent); }
-        .code-block code { background: none; border: none; padding: 0; color: inherit; }
-
-        /* ---------- CALLOUT ---------- */
-        .highlight-box {
-            background: var(--bg-card); border: 1px solid var(--border);
-            border-left: 2px solid var(--gold);
-            border-radius: 8px; padding: 1.2rem 1.4rem; margin: 1.8rem 0;
-            font-size: .97rem;
-        }
-        .highlight-box p:last-child { margin-bottom: 0; }
-        .highlight-box strong { color: var(--gold); }
-
-        /* ---------- PROS / CONS ---------- */
-        .pros-cons { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.8rem 0; }
-        .pros, .cons {
-            background: var(--bg-card); border: 1px solid var(--border);
-            border-radius: 8px; padding: 1.15rem 1.3rem;
-        }
-        .pros { border-top: 2px solid var(--accent); }
-        .cons { border-top: 2px solid #ff6b6b; }
-        .pros h4, .cons h4 {
-            font-family: 'Syne', sans-serif; font-size: .72rem; font-weight: 700;
-            letter-spacing: .12em; text-transform: uppercase; margin-bottom: .7rem;
-        }
-        .pros h4 { color: var(--accent); }
-        .cons h4 { color: #ff6b6b; }
-        .pros ul, .cons ul { margin: 0 0 0 1.1rem; }
-        .pros li, .cons li { font-size: .9rem; margin-bottom: .4rem; line-height: 1.65; }
-
-        /* ---------- TABLE ---------- */
-        .comparison-table {
-            width: 100%; border-collapse: collapse; margin: 1.8rem 0;
-            font-family: 'Syne', sans-serif; font-size: .87rem;
-            background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
-        }
-        .comparison-table th {
-            font-family: 'JetBrains Mono', monospace; font-size: .68rem; font-weight: 500;
-            letter-spacing: .1em; text-transform: uppercase;
-            text-align: left; padding: .8rem 1rem;
-            background: rgba(255,255,255,.03); color: var(--text-secondary);
-            border-bottom: 1px solid var(--border);
-        }
-        .comparison-table td {
-            padding: .78rem 1rem; border-bottom: 1px solid var(--border);
-            color: var(--text-primary); opacity: .92; line-height: 1.6;
-        }
-        .comparison-table tr:last-child td { border-bottom: none; }
-        body.light-mode .comparison-table th { background: rgba(0,0,0,.03); }
-
-        /* ---------- CONCLUSION ---------- */
-        .conclusion {
-            background: var(--bg-card); border: 1px solid var(--border);
-            border-radius: 10px; padding: 1.8rem 2rem; margin-top: 3.5rem;
-        }
-        .conclusion h2 { margin-top: 0; padding-top: 0; border-top: none; }
-        .conclusion h2::before { display: none; }
-        .conclusion p:last-child { margin-bottom: 0; }
-
-        /* ---------- FOOTER ---------- */
-        .article-footer {
-            position: relative; z-index: 1; margin-top: auto;
-            border-top: 1px solid var(--border); padding: 1.5rem 2rem;
-            display: flex; align-items: center; justify-content: space-between;
-            gap: 1rem; flex-wrap: wrap;
-            font-family: 'JetBrains Mono', monospace; font-size: .74rem; color: var(--text-tertiary);
-        }
-        .article-footer a { border-bottom: none; }
-
-        @media (max-width: 680px) {
-            nav { padding: 0 1.1rem; }
-            .container { padding: 2.5rem 1.2rem 3.5rem; }
-            .pros-cons { grid-template-columns: 1fr; }
-            .article-footer { flex-direction: column; align-items: flex-start; padding: 1.5rem 1.2rem; }
-            .comparison-table { display: block; overflow-x: auto; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after { animation: none !important; transition: none !important; }
-            html { scroll-behavior: auto; }
-        }
-
-        /* --- Interactive activation explorer --- */
-        .fx-explorer { margin: 2.5rem 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
-        .fx-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: .85rem 1.2rem; border-bottom: 1px solid var(--border); }
-        .fx-tabs { display: flex; gap: .35rem; flex-wrap: wrap; }
-        .fx-tab { background: transparent; border: 1px solid var(--border); color: var(--text-secondary); cursor: pointer; font-family: inherit; font-size: .8rem; padding: .35rem .75rem; border-radius: 5px; transition: color .2s, border-color .2s; }
-        .fx-tab:hover { color: var(--text-primary); }
-        .fx-tab.on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
-        .fx-key { display: flex; gap: 1rem; font-size: .75rem; color: var(--text-secondary); }
-        .fx-key i { display: inline-block; width: 16px; height: 0; border-top: 2px solid var(--accent); margin-right: 6px; vertical-align: middle; }
-        .fx-key i.fx-dash { border-top: 2px dashed #ff9f1c; }
-        .fx-plotwrap { position: relative; height: 360px; }
-        #fx-plot { display: block; width: 100%; height: 100%; }
-        .fx-readout { position: absolute; top: 10px; right: 14px; text-align: right; font-size: .75rem; line-height: 1.7; color: var(--text-secondary); pointer-events: none; }
-        .fx-readout b { color: var(--accent); font-weight: 600; }
-        .fx-warn { position: absolute; left: 50%; transform: translateX(-50%); bottom: 12px; background: rgba(255,159,28,.14); border: 1px solid rgba(255,159,28,.45); color: #ff9f1c; font-size: .75rem; padding: .3rem .7rem; border-radius: 5px; opacity: 0; transition: opacity .25s; pointer-events: none; white-space: nowrap; }
-        .fx-warn.on { opacity: 1; }
-        .fx-note { padding: .9rem 1.2rem; border-top: 1px solid var(--border); font-size: .85rem; color: var(--text-secondary); line-height: 1.65; margin: 0; }
-        @media (max-width: 640px) { .fx-plotwrap { height: 280px; } }
-
-    </style>
     <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/article.css">
     <script src="../assets/site.js"></script>
 </head>
 <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
 
-    <nav>
-        <a href="../index.html" class="nav-logo">
-            <div class="logo-mark">
-                <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="10" cy="10" r="2.8" fill="currentColor" style="color:var(--accent)"/>
-                    <circle cx="3.2" cy="4.2" r="1.4" fill="currentColor" opacity=".5" style="color:var(--accent)"/>
-                    <circle cx="16.8" cy="4.2" r="1.4" fill="currentColor" opacity=".5" style="color:var(--accent)"/>
-                    <circle cx="3.2" cy="15.8" r="1.4" fill="currentColor" opacity=".5" style="color:var(--accent)"/>
-                    <circle cx="16.8" cy="15.8" r="1.4" fill="currentColor" opacity=".5" style="color:var(--accent)"/>
-                    <line x1="10" y1="10" x2="3.2" y2="4.2" stroke="currentColor" stroke-width="1" opacity=".35" style="color:var(--accent)"/>
-                    <line x1="10" y1="10" x2="16.8" y2="4.2" stroke="currentColor" stroke-width="1" opacity=".35" style="color:var(--accent)"/>
-                    <line x1="10" y1="10" x2="3.2" y2="15.8" stroke="currentColor" stroke-width="1" opacity=".35" style="color:var(--accent)"/>
-                    <line x1="10" y1="10" x2="16.8" y2="15.8" stroke="currentColor" stroke-width="1" opacity=".35" style="color:var(--accent)"/>
-                </svg>
-            </div>
-            <span class="logo-text">AI<span>/</span>ML Blog</span>
+    <header class="bar wrap">
+        <a href="../index.html" class="name">
+            <svg class="mark" width="30" height="30" viewBox="-50 -50 100 100" aria-hidden="true">
+                <radialGradient id="mark" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="48"><stop offset=".1" stop-color="var(--mark-0)"/><stop offset=".55" stop-color="var(--mark-1)"/><stop offset="1" stop-color="var(--mark-2)"/></radialGradient>
+                <g fill="url(#mark)"><path id="petal-shape" d="M5 0Q10.3 -1.7 12.9 -2.5Q15.5 -3.3 18 -4Q20.6 -4.6 23 -4.8Q25.5 -5 27.9 -4.6Q30.3 -4.2 32.5 -3.2Q34.6 -2.1 36.5 -0.4Q38.3 1.4 39.6 3.6Q41 5.9 41.7 8.4Q42.4 11 42.5 13.5Q42.6 16.1 42.2 18.4Q41.8 20.8 40.9 22.7Q40.1 24.6 40.1 24.6Q40.1 24.6 39 25.9Q37.8 27.3 36.6 28Q35.3 28.8 34.1 28.9Q32.8 29 31.6 28.5Q30.5 28 29.4 26.9Q28.3 25.9 27.2 24.3Q26.2 22.7 25.2 20.7Q24.1 18.8 22.9 16.5Q21.7 14.3 20.2 12Q18.7 9.7 16.8 7.6Q14.9 5.5 12.6 3.9Q10.2 2.3 7.6 1.1Z" transform="rotate(24)"/><use href="#petal-shape" transform="rotate(60)"/><use href="#petal-shape" transform="rotate(120)"/><use href="#petal-shape" transform="rotate(180)"/><use href="#petal-shape" transform="rotate(240)"/><use href="#petal-shape" transform="rotate(300)"/></g>
+                <circle r="6.5" fill="var(--mark-core)"/>
+            </svg>
+            AI / ML Blog
         </a>
-        <div class="nav-right">
-            <a href="../index.html" class="back-link">All articles</a>
-            <button class="theme-toggle" id="themeToggle">Light Mode</button>
-        </div>
-    </nav>
+        <nav aria-label="Main">
+            <a href="../index.html#topics">Topics</a>
+            <a href="../index.html#articles">Articles</a>
+            <a href="https://github.com/egigj-dev/my-blog">GitHub</a>
+        </nav>
+        <button type="button" class="theme" id="themeBtn" aria-label="Switch theme">
+            <svg width="18" height="18" viewBox="-1 -1 17 17" fill="none" aria-hidden="true"><path id="themeIco" d="M7.5 1.5A6 6 0 1012.5 13 4.5 4.5 0 017.5 1.5z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        </button>
+    </header>
 
-    <div class="container">
+    <main>
         <article class="content" id="main-content">
-            <div class="article-header">
+            <header class="article-header">
+                <span class="drawing" data-drawing="activation"></span>
                 <div class="article-category">Neural Networks</div>
                 <h1>Activation Functions: From Theory to Practice</h1>
                 <div class="article-meta">
                     <span>Updated February 2026</span>
                     <span>10 min read</span>
                 </div>
-            </div>
+            </header>
 
             <h2>Introduction</h2>
             
@@ -341,20 +74,20 @@
                 Activation functions break this limitation. Universal approximation theorems show that a network with a suitable non-linearity and enough hidden units can approximate continuous functions on a bounded domain to any accuracy. They say nothing about how easy such a network is to train.
             </p>
 
-            <div class="fx-explorer" id="fx">
-                <div class="fx-bar">
-                    <div class="fx-tabs" id="fx-tabs" role="tablist" aria-label="Activation function"></div>
-                    <div class="fx-key">
+            <div class="viz" id="fx">
+                <div class="viz-bar">
+                    <div class="viz-group" id="fx-tabs" role="tablist" aria-label="Activation function"></div>
+                    <div class="viz-key">
                         <span><i></i>f(x)</span>
-                        <span><i class="fx-dash"></i>f&prime;(x)</span>
+                        <span><i class="dash"></i>f&prime;(x)</span>
                     </div>
                 </div>
-                <div class="fx-plotwrap">
-                    <div class="fx-readout" id="fx-readout"></div>
+                <div class="viz-pane">
+                    <div class="viz-corner" id="fx-readout"></div>
                     <svg id="fx-plot" aria-label="Activation function and its derivative"></svg>
-                    <div class="fx-warn" id="fx-warn">Vanishing gradient &mdash; f&prime;(x) &asymp; 0</div>
+                    <div class="viz-warn" id="fx-warn">Vanishing gradient &mdash; f&prime;(x) &asymp; 0</div>
                 </div>
-                <p class="fx-note" id="fx-note"></p>
+                <p class="viz-note" id="fx-note"></p>
             </div>
 
             <h2>Binary Step Function</h2>
@@ -604,7 +337,21 @@
                 </p>
             </div>
         </article>
-    </div>
+    </main>
+
+    <footer class="wrap">
+        <div>
+            <strong>Egi Gjineci</strong>
+            <p>AI/ML Engineer, Tirana, Albania</p>
+        </div>
+        <nav aria-label="Contact">
+            <a href="https://www.linkedin.com/in/egi-g-719a6b201/">LinkedIn</a>
+            <a href="https://github.com/egigj-dev">GitHub</a>
+            <a href="mailto:egigj.dev@gmail.com">Email</a>
+        </nav>
+    </footer>
+
+    <script src="../assets/drawings.js"></script>
 
     <script>
 
@@ -711,7 +458,7 @@
             function setFn(key){
                 if(key === S.cur) return;
                 S.from = S.cur; S.to = key; S.cur = key; S.mt = 0;
-                document.querySelectorAll('.fx-tab').forEach(b=>b.classList.toggle('on', b.dataset.k===key));
+                document.querySelectorAll('.viz-chip').forEach(b=>b.classList.toggle('on', b.dataset.k===key));
                 document.getElementById('fx-note').textContent = FNS[key].note;
                 if(REDUCED || typeof gsap === 'undefined'){ S.mt = 1; draw(); return; }
                 gsap.killTweensOf(S);
@@ -721,7 +468,7 @@
             const tabs = document.getElementById('fx-tabs');
             ORDER.forEach(k=>{
                 const b = document.createElement('button');
-                b.className = 'fx-tab' + (k===S.cur?' on':''); b.dataset.k = k;
+                b.className = 'viz-chip' + (k===S.cur?' on':''); b.dataset.k = k;
                 b.textContent = FNS[k].label; b.setAttribute('aria-pressed', String(k===S.cur));
                 b.addEventListener('click', ()=>setFn(k));
                 tabs.appendChild(b);
@@ -751,9 +498,5 @@
             }
         })();
     </script>
-    <footer class="article-footer">
-        <p>&copy; 2026 AI/ML Learning Blog</p>
-        <p><a href="../index.html">All articles</a> &middot; <a href="https://github.com/egigj-dev/my-blog" target="_blank" rel="noopener">GitHub</a></p>
-    </footer>
 </body>
 </html>

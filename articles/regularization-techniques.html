@@ -11,363 +11,49 @@
     <meta property="og:type" content="article">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..600,100;1,9..144,300..600,100&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        :root {
-            --bg-dark: #0f1e2e;
-            --bg-card: #1a2e42;
-            --text-primary: #e8f0f5;
-            --text-secondary: #a0adb8;
-            --accent: #00d9ff;
-            --border: #2a3f5a;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
-            background: var(--bg-dark);
-            color: var(--text-primary);
-            line-height: 1.7;
-        }
-
-        body.light-mode {
-            --bg-dark: #ffffff;
-            --bg-card: #f8f9fa;
-            --text-primary: #2c3e50;
-            --text-secondary: #5a6c7d;
-            --accent: #3498db;
-            --border: #e0e6ed;
-        }
-
-        .theme-toggle {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            z-index: 1000;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            color: var(--text-primary);
-            padding: 10px 14px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 0.9rem;
-            transition: all 0.3s ease;
-        }
-
-        .theme-toggle:hover {
-            border-color: var(--accent);
-        }
-
-        .back-link {
-            position: fixed;
-            top: 20px;
-            left: 20px;
-            z-index: 1000;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            color: var(--accent);
-            padding: 10px 14px;
-            border-radius: 6px;
-            text-decoration: none;
-            font-size: 0.9rem;
-            transition: all 0.3s ease;
-        }
-
-        .back-link:hover {
-            border-color: var(--accent);
-        }
-
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 4rem 2rem;
-        }
-
-        .article-header {
-            margin-bottom: 3rem;
-            padding-bottom: 2rem;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .article-category {
-            color: var(--accent);
-            font-size: 0.85rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 1rem;
-        }
-
-        .article-header h1 {
-            font-size: 2.5rem;
-            margin-bottom: 1rem;
-            line-height: 1.2;
-        }
-
-        .article-meta {
-            display: flex;
-            gap: 2rem;
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-            flex-wrap: wrap;
-        }
-
-        .content {
-            margin-bottom: 3rem;
-        }
-
-        h2 {
-            font-size: 1.8rem;
-            margin-top: 2.5rem;
-            margin-bottom: 1.5rem;
-            color: var(--text-primary);
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 1rem;
-        }
-
-        h3 {
-            font-size: 1.3rem;
-            margin-top: 2rem;
-            margin-bottom: 1rem;
-            color: var(--text-primary);
-        }
-
-        p {
-            margin-bottom: 1.3rem;
-            color: var(--text-primary);
-            line-height: 1.8;
-        }
-
-        a {
-            color: var(--accent);
-            text-decoration: none;
-        }
-
-        a:hover {
-            text-decoration: underline;
-        }
-
-        .code-block {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-left: 3px solid var(--accent);
-            padding: 1.5rem;
-            border-radius: 6px;
-            overflow-x: auto;
-            margin: 1.5rem 0;
-            font-family: 'Monaco', 'Menlo', monospace;
-            font-size: 0.9rem;
-            line-height: 1.5;
-        }
-
-        .chart-container {
-            position: relative;
-            height: 400px;
-            margin: 2.5rem 0;
-            padding: 1.5rem;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-        }
-
-        .comparison-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 2rem 0;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            overflow: hidden;
-        }
-
-        .comparison-table th,
-        .comparison-table td {
-            padding: 1.2rem;
-            text-align: left;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .comparison-table th {
-            background: rgba(0, 217, 255, 0.1);
-            font-weight: 600;
-            color: var(--accent);
-        }
-
-        .comparison-table tr:last-child td {
-            border-bottom: none;
-        }
-
-        .comparison-table tr:hover {
-            background: rgba(0, 217, 255, 0.05);
-        }
-
-        .pros-cons {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1.5rem;
-            margin: 1.5rem 0;
-        }
-
-        .pros, .cons {
-            padding: 1.3rem;
-            border-radius: 6px;
-            border-left: 3px solid;
-        }
-
-        .pros {
-            border-left-color: #27ae60;
-            background: rgba(39, 174, 96, 0.1);
-        }
-
-        .cons {
-            border-left-color: #ff6b6b;
-            background: rgba(255, 107, 107, 0.1);
-        }
-
-        .pros h4, .cons h4 {
-            font-size: 1rem;
-            margin-bottom: 0.8rem;
-            font-weight: 600;
-        }
-
-        .pros h4 { color: #27ae60; }
-        .cons h4 { color: #ff6b6b; }
-
-        .pros ul, .cons ul {
-            list-style: none;
-            padding-left: 0;
-        }
-
-        .pros li, .cons li {
-            font-size: 0.95rem;
-            padding: 0.4rem 0;
-            color: var(--text-primary);
-        }
-
-        .pros li:before {
-            content: "✓ ";
-            color: #27ae60;
-            margin-right: 0.5rem;
-            font-weight: bold;
-        }
-
-        .cons li:before {
-            content: "✗ ";
-            color: #ff6b6b;
-            margin-right: 0.5rem;
-            font-weight: bold;
-        }
-
-        .highlight-box {
-            background: rgba(0, 217, 255, 0.1);
-            border-left: 3px solid var(--accent);
-            padding: 1.3rem;
-            border-radius: 6px;
-            margin: 1.5rem 0;
-            color: var(--text-primary);
-        }
-
-        .conclusion {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            padding: 2rem;
-            border-radius: 6px;
-            margin: 2.5rem 0;
-        }
-
-        .conclusion h2 {
-            margin-top: 0;
-            border: none;
-            padding: 0;
-        }
-
-        @media (max-width: 768px) {
-            .container {
-                padding: 2rem 1rem;
-            }
-
-            .article-header h1 {
-                font-size: 1.8rem;
-            }
-
-            h2 {
-                font-size: 1.4rem;
-            }
-
-            .pros-cons {
-                grid-template-columns: 1fr;
-            }
-
-            .back-link, .theme-toggle {
-                padding: 8px 12px;
-                font-size: 0.85rem;
-            }
-
-            .back-link {
-                left: 10px;
-            }
-
-            .theme-toggle {
-                right: 10px;
-            }
-        }
-
-        body.light-mode .comparison-table th {
-            background: rgba(52, 152, 219, 0.1);
-        }
-
-        body.light-mode .highlight-box {
-            background: rgba(52, 152, 219, 0.1);
-            border-left-color: #3498db;
-        }
-
-        /* --- rg component --- */
-        .rg { margin: 2.5rem 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
-        .rg-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: .8rem 1.1rem; border-bottom: 1px solid var(--border); }
-        .rg-chip { background: transparent; border: 1px solid var(--border); color: var(--text-secondary); cursor: pointer; font-family: inherit; font-size: .78rem; padding: .3rem .75rem; border-radius: 5px; opacity: .55; transition: opacity .2s, color .2s, border-color .2s; }
-        .rg-chip.on { opacity: 1; color: var(--accent); border-color: var(--accent); }
-        .rg-panels { display: grid; grid-template-columns: 1fr 1fr; }
-        .rg-pane { position: relative; height: 340px; }
-        .rg-pane + .rg-pane { border-left: 1px solid var(--border); }
-        .rg-pane svg { display: block; width: 100%; height: 100%; }
-        .rg-tag { position: absolute; top: 10px; left: 14px; font-size: .68rem; letter-spacing: .09em; text-transform: uppercase; color: var(--text-secondary); opacity: .75; pointer-events: none; }
-        .rg-readout { padding: .55rem 1.1rem; border-top: 1px solid var(--border); font-size: .78rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-        .rg-readout b { color: var(--text-primary); }
-        .rg-sep { opacity: .35; margin: 0 .5rem; }
-        .rg-dim { opacity: .7; }
-        .rg-note { padding: .85rem 1.1rem; border-top: 1px solid var(--border); font-size: .8rem; color: var(--text-secondary); line-height: 1.65; margin: 0; }
-        .rg-note strong { color: var(--text-primary); }
-        .rg-range { display: flex; align-items: center; gap: .55rem; font-size: .78rem; color: var(--text-secondary); }
-        .rg-range input { accent-color: var(--accent); width: 130px; }
-        .rg-range > span:last-child { color: var(--text-primary); min-width: 2.4em; font-variant-numeric: tabular-nums; }
-        @media (max-width: 760px) { .rg-panels { grid-template-columns: 1fr; } .rg-pane + .rg-pane { border-left: none; border-top: 1px solid var(--border); } .rg-pane { height: 290px; } }
-
-    </style>
     <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/article.css">
     <script src="../assets/site.js"></script>
 </head>
 <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
-    <a href="../index.html" class="back-link">← Back to Blog</a>
-    <button class="theme-toggle" id="themeToggle">Light Mode</button>
 
-    <div class="container">
+    <header class="bar wrap">
+        <a href="../index.html" class="name">
+            <svg class="mark" width="30" height="30" viewBox="-50 -50 100 100" aria-hidden="true">
+                <radialGradient id="mark" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="48"><stop offset=".1" stop-color="var(--mark-0)"/><stop offset=".55" stop-color="var(--mark-1)"/><stop offset="1" stop-color="var(--mark-2)"/></radialGradient>
+                <g fill="url(#mark)"><path id="petal-shape" d="M5 0Q10.3 -1.7 12.9 -2.5Q15.5 -3.3 18 -4Q20.6 -4.6 23 -4.8Q25.5 -5 27.9 -4.6Q30.3 -4.2 32.5 -3.2Q34.6 -2.1 36.5 -0.4Q38.3 1.4 39.6 3.6Q41 5.9 41.7 8.4Q42.4 11 42.5 13.5Q42.6 16.1 42.2 18.4Q41.8 20.8 40.9 22.7Q40.1 24.6 40.1 24.6Q40.1 24.6 39 25.9Q37.8 27.3 36.6 28Q35.3 28.8 34.1 28.9Q32.8 29 31.6 28.5Q30.5 28 29.4 26.9Q28.3 25.9 27.2 24.3Q26.2 22.7 25.2 20.7Q24.1 18.8 22.9 16.5Q21.7 14.3 20.2 12Q18.7 9.7 16.8 7.6Q14.9 5.5 12.6 3.9Q10.2 2.3 7.6 1.1Z" transform="rotate(24)"/><use href="#petal-shape" transform="rotate(60)"/><use href="#petal-shape" transform="rotate(120)"/><use href="#petal-shape" transform="rotate(180)"/><use href="#petal-shape" transform="rotate(240)"/><use href="#petal-shape" transform="rotate(300)"/></g>
+                <circle r="6.5" fill="var(--mark-core)"/>
+            </svg>
+            AI / ML Blog
+        </a>
+        <nav aria-label="Main">
+            <a href="../index.html#topics">Topics</a>
+            <a href="../index.html#articles">Articles</a>
+            <a href="https://github.com/egigj-dev/my-blog">GitHub</a>
+        </nav>
+        <button type="button" class="theme" id="themeBtn" aria-label="Switch theme">
+            <svg width="18" height="18" viewBox="-1 -1 17 17" fill="none" aria-hidden="true"><path id="themeIco" d="M7.5 1.5A6 6 0 1012.5 13 4.5 4.5 0 017.5 1.5z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        </button>
+    </header>
+
+    <main>
         <article class="content" id="main-content">
-            <div class="article-header">
+            <header class="article-header">
+                <span class="drawing" data-drawing="regularization"></span>
                 <div class="article-category">Regularization</div>
                 <h1>Regularization: Preventing Your Network from Overfitting</h1>
                 <div class="article-meta">
                     <span>Updated February 2026</span>
                     <span>13 min read</span>
                 </div>
-            </div>
+            </header>
 
             <h2>Introduction</h2>
             
@@ -508,21 +194,21 @@
                 </div>
             </div>
 
-            <div class="rg" id="rg">
-                <div class="rg-bar">
-                    <div class="rg-modes" id="rg-modes" style="display:flex;gap:.4rem;flex-wrap:wrap"></div>
-                    <label class="rg-range"><span id="rg-lamlabel">Lambda</span>
+            <div class="viz" id="rg">
+                <div class="viz-bar">
+                    <div class="viz-group" id="rg-modes"></div>
+                    <label><span id="rg-lamlabel">Lambda</span>
                         <input type="range" id="rg-lam" min="0" max="2" step="0.01" aria-label="Regularization strength">
                         <span id="rg-lamv"></span>
                     </label>
                 </div>
-                <div class="rg-panels">
-                    <div class="rg-pane"><div class="rg-tag">Constraint geometry</div><svg id="rg-geo" aria-label="Loss contours against L1 and L2 constraint regions"></svg></div>
-                    <div class="rg-pane"><div class="rg-tag">Subnetwork</div><svg id="rg-net" aria-label="Network weights under the active regularizer"></svg></div>
+                <div class="viz-panels">
+                    <div class="viz-pane"><div class="viz-tag">Constraint geometry</div><svg id="rg-geo" aria-label="Loss contours against L1 and L2 constraint regions"></svg></div>
+                    <div class="viz-pane"><div class="viz-tag">Subnetwork</div><svg id="rg-net" aria-label="Network weights under the active regularizer"></svg></div>
                 </div>
-                <div class="rg-readout" id="rg-geonote"></div>
-                <div class="rg-readout" id="rg-netnote"></div>
-                <p class="rg-note"><strong>The setup is illustrative</strong> &mdash; a synthetic two-parameter quadratic loss, because constraint geometry is only visible in two dimensions.
+                <div class="viz-readout" id="rg-geonote"></div>
+                <div class="viz-readout" id="rg-netnote"></div>
+                <p class="viz-note"><strong>The setup is illustrative</strong> &mdash; a synthetic two-parameter quadratic loss, because constraint geometry is only visible in two dimensions.
                 <strong>The solutions are computed.</strong> The L2 point is the closed-form ridge estimate; the L1 point comes from proximal gradient descent with soft-thresholding, the same operator that produces sparsity in real training.
                 The geometry uses loss + λ‖w‖₁ for L1 and loss + (λ/2)‖w‖₂² for L2. The circle and diamond show the budgets corresponding to the computed solutions; they are not equal-radius comparisons. L1 can produce exact zeros. Ridge generally shrinks coefficients without enforcing sparsity, though individual coefficients can cross zero with correlated features. The separate network panel is a schematic shrinkage/masking illustration, not a trained neural network. Its dropout probability p is independent of λ; activation scaling is explained above.</p>
             </div>
@@ -699,7 +385,21 @@
                 </p>
             </div>
         </article>
-    </div>
+    </main>
+
+    <footer class="wrap">
+        <div>
+            <strong>Egi Gjineci</strong>
+            <p>AI/ML Engineer, Tirana, Albania</p>
+        </div>
+        <nav aria-label="Contact">
+            <a href="https://www.linkedin.com/in/egi-g-719a6b201/">LinkedIn</a>
+            <a href="https://github.com/egigj-dev">GitHub</a>
+            <a href="mailto:egigj.dev@gmail.com">Email</a>
+        </nav>
+    </footer>
+
+    <script src="../assets/drawings.js"></script>
 
     <script>
 

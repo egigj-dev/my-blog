@@ -116,7 +116,7 @@ for (const [initial, expected] of [
         const context={...themeContext,
             localStorage:{getItem:k=>storage[k]??null,setItem:(k,v)=>{storage[k]=v}},
             document:{...themeContext.document,documentElement:{dataset:{}},
-                getElementById:id=>id==='themeToggle'?button:null,
+                getElementById:id=>id==='themeBtn'?button:null,
                 addEventListener:(name,f)=>{onReady=f}}};
         vm.runInNewContext(fs.readFileSync('assets/site.js','utf8'),context);
         onReady(); return {context,button};

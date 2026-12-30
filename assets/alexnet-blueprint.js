@@ -199,7 +199,7 @@ function buildBars(){
             .text(function(L){ return (L.p/1e6).toFixed(L.p>1e6?1:2)+'M'; });
 
         g.selectAll('text.hd').data([0]).join('text').attr('class','hd')
-            .attr('x', xS(0)-8).attr('y', 18).attr('text-anchor','end')
+            .attr('x', xS(0)).attr('y', 18)
             .attr('font-size',10).attr('fill',p.muted).text('parameters');
     }
     return { resize:resize, draw:draw };
@@ -211,10 +211,10 @@ function renderReadout(){
     var shape = L.sp > 1 ? (L.sp+'×'+L.sp+'×'+L.ch) : (L.ch + ' units');
     var share = TOTAL ? (100*L.p/TOTAL) : 0;
     el.readout.innerHTML =
-        '<b>'+L.name+'</b> <span class="ax-sep">·</span> '+shape+
-        (L.p ? ' <span class="ax-sep">·</span> '+L.p.toLocaleString()+' params ('+share.toFixed(1)+'% of the network)' : ' <span class="ax-dim">· no parameters</span>') +
-        (L.cross ? ' <span class="ax-cross">· GPUs exchange feature maps here</span>'
-                 : (L.split ? ' <span class="ax-dim">· split, no cross-GPU traffic</span>' : ''));
+        '<b>'+L.name+'</b> <span class="viz-sep">·</span> '+shape+
+        (L.p ? ' <span class="viz-sep">·</span> '+L.p.toLocaleString()+' params ('+share.toFixed(1)+'% of the network)' : ' <span>· no parameters</span>') +
+        (L.cross ? ' <span class="viz-cross">· GPUs exchange feature maps here</span>'
+                 : (L.split ? ' <span>· split, no cross-GPU traffic</span>' : ''));
 }
 
 /* --------------------------------------------------------------------- boot */
@@ -236,8 +236,8 @@ function start(){
     V.onThemeChange(function(){ bars.resize(); });
 
     el.summary.innerHTML =
-        '<b>'+(TOTAL/1e6).toFixed(1)+'M</b> parameters total <span class="ax-sep">·</span> ' +
-        'the five conv layers hold <b>'+(100*CONV/TOTAL).toFixed(1)+'%</b> of them <span class="ax-sep">·</span> ' +
+        '<b>'+(TOTAL/1e6).toFixed(1)+'M</b> parameters total <span class="viz-sep">·</span> ' +
+        'the five conv layers hold <b>'+(100*CONV/TOTAL).toFixed(1)+'%</b> of them <span class="viz-sep">·</span> ' +
         'FC6 alone holds <b>'+(100*LAYERS[9].p/TOTAL).toFixed(1)+'%</b>';
 
     el.exp.value = String(S.explode);

@@ -4,11 +4,13 @@
     color-scheme: light;
     --bg: #fdfbfa; --ink: #2f1f2b; --soft: #6b5a66; --accent: #9a4766; --rule: #ece4e4; --card: #f9f3f2;
     --line-0: #6f4560; --line-1: #ab5f7e; --line-2: #d18fa3; --line-3: #e5b09b; --dot: #b8698a; --core: #84586f; --rest: .8;
+    --mark-0: #6f4560; --mark-1: #ab5f7e; --mark-2: #dd9a92; --mark-core: #6f4560;
 }
 :root[data-theme="dark"] {
     color-scheme: dark;
     --bg: #161118; --ink: #ddd2d7; --soft: #a4969f; --accent: #c993a4; --rule: #2d2730; --card: #1e1a21;
     --line-0: #ad8a9d; --line-1: #a2708a; --line-2: #8a5d74; --line-3: #85665f; --dot: #b27f91; --core: #a0808f; --rest: .95;
+    --mark-0: #a56c86; --mark-1: #bd8298; --mark-2: #d3aa98; --mark-core: #e6cfd6;
 }
 
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
@@ -22,7 +24,7 @@ body {
 
 /* Top bar */
 .bar { display: flex; align-items: center; gap: 4px 24px; padding-top: 20px; }
-.bar .name { margin-right: auto; font-size: 20px; font-weight: 480; color: inherit; text-decoration: none; }
+.bar .name { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-right: auto; font-size: 20px; font-weight: 480; color: inherit; text-decoration: none; }
 nav { display: flex; gap: 0 24px; font: 14px "IBM Plex Mono", ui-monospace, monospace; }
 nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); text-decoration: none; }
 nav a:hover { color: var(--accent); }

@@ -154,9 +154,9 @@ function buildMargin(){
         S.acc = heldOutAccuracy(S.data);
         var delta = (S.acc - S.base) * 100;
         var sign = delta >= 0 ? '+' : '';
-        var cls = Math.abs(delta) < 0.6 ? 'am-dim' : (delta > 0 ? 'am-good' : 'am-bad');
+        var cls = Math.abs(delta) < 0.6 ? '' : (delta > 0 ? 'viz-good' : 'viz-bad');
         el.readout.innerHTML =
-            '<b>'+S.data.length+'</b> training samples <span class="am-sep">&middot;</span> ' +
+            '<b>'+S.data.length+'</b> training samples <span class="viz-sep">&middot;</span> ' +
             'synthetic held-out accuracy <b>'+(S.acc*100).toFixed(1)+'%</b> ' +
             '<span class="'+cls+'">('+sign+delta.toFixed(1)+' pts vs no augmentation)</span>';
     }
@@ -234,7 +234,7 @@ function start(){
 
     ORDER.forEach(function(k){
         var b = document.createElement('button');
-        b.className = 'am-chip' + (S.on[k] ? ' on' : '');
+        b.className = 'viz-chip' + (S.on[k] ? ' on' : '');
         b.textContent = TRANSFORMS[k].label;
         b.addEventListener('click', function(){
             S.on[k] = !S.on[k];

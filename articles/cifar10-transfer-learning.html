@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Transfer Learning for CIFAR-10: A Feature-Extraction Approach Using EfficientNetB0</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..600,100;1,9..144,300..600,100&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
     <meta name="description" content="EfficientNetB0 feature extraction for CIFAR-10, author-reported results and an illustrative synthetic probe.">
     <meta property="og:title" content="Transfer Learning for CIFAR-10: A Feature-Extraction Approach Using EfficientNetB0">
     <meta property="og:description" content="EfficientNetB0 feature extraction for CIFAR-10, author-reported results and an illustrative synthetic probe.">
@@ -12,445 +15,36 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        :root {
-            --bg-dark: #0f1e2e;
-            --bg-card: #1a2e42;
-            --text-primary: #e8f0f5;
-            --text-secondary: #a0adb8;
-            --accent: #00d9ff;
-            --border: #2a3f5a;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
-            background: var(--bg-dark);
-            color: var(--text-primary);
-            line-height: 1.7;
-        }
-
-        body.light-mode {
-            --bg-dark: #ffffff;
-            --bg-card: #f8f9fa;
-            --text-primary: #2c3e50;
-            --text-secondary: #5a6c7d;
-            --accent: #3498db;
-            --border: #e0e6ed;
-        }
-
-        .theme-toggle {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            z-index: 1000;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            color: var(--text-primary);
-            padding: 10px 14px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 0.9rem;
-            transition: all 0.3s ease;
-        }
-
-        .theme-toggle:hover {
-            border-color: var(--accent);
-        }
-
-        .back-link {
-            position: fixed;
-            top: 20px;
-            left: 20px;
-            z-index: 1000;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            color: var(--accent);
-            padding: 10px 14px;
-            border-radius: 6px;
-            text-decoration: none;
-            font-size: 0.9rem;
-            transition: all 0.3s ease;
-        }
-
-        .back-link:hover {
-            border-color: var(--accent);
-        }
-
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 4rem 2rem;
-        }
-
-        .article-header {
-            margin-bottom: 3rem;
-            padding-bottom: 2rem;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .article-category {
-            color: var(--accent);
-            font-size: 0.85rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 1rem;
-        }
-
-        .article-header h1 {
-            font-size: 2.5rem;
-            margin-bottom: 1rem;
-            line-height: 1.2;
-        }
-
-        .article-meta {
-            display: flex;
-            gap: 2rem;
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-            flex-wrap: wrap;
-        }
-
-        .content {
-            margin-bottom: 3rem;
-        }
-
-        h2 {
-            font-size: 1.8rem;
-            margin-top: 2.5rem;
-            margin-bottom: 1.5rem;
-            color: var(--text-primary);
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 1rem;
-        }
-
-        h3 {
-            font-size: 1.3rem;
-            margin-top: 2rem;
-            margin-bottom: 1rem;
-            color: var(--text-primary);
-        }
-
-        p {
-            margin-bottom: 1.3rem;
-            color: var(--text-primary);
-            line-height: 1.8;
-        }
-
-        a {
-            color: var(--accent);
-            text-decoration: none;
-        }
-
-        a:hover {
-            text-decoration: underline;
-        }
-
-        .code-block {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-left: 3px solid var(--accent);
-            padding: 1.5rem;
-            border-radius: 6px;
-            overflow-x: auto;
-            margin: 1.5rem 0;
-            font-family: 'Monaco', 'Menlo', monospace;
-            font-size: 0.9rem;
-            line-height: 1.6;
-            white-space: pre;
-        }
-
-        .chart-container {
-            position: relative;
-            height: 400px;
-            margin: 2.5rem 0;
-            padding: 1.5rem;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-        }
-
-        .comparison-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 2rem 0;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            overflow: hidden;
-        }
-
-        .comparison-table th,
-        .comparison-table td {
-            padding: 1.2rem;
-            text-align: left;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .comparison-table th {
-            background: rgba(0, 217, 255, 0.1);
-            font-weight: 600;
-            color: var(--accent);
-        }
-
-        .comparison-table tr:last-child td {
-            border-bottom: none;
-        }
-
-        .comparison-table tr:hover {
-            background: rgba(0, 217, 255, 0.05);
-        }
-
-        .comparison-table td:first-child {
-            font-weight: 600;
-        }
-
-        .pros-cons {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1.5rem;
-            margin: 1.5rem 0;
-        }
-
-        .pros, .cons {
-            padding: 1.3rem;
-            border-radius: 6px;
-            border-left: 3px solid;
-        }
-
-        .pros {
-            border-left-color: #27ae60;
-            background: rgba(39, 174, 96, 0.1);
-        }
-
-        .cons {
-            border-left-color: #ff6b6b;
-            background: rgba(255, 107, 107, 0.1);
-        }
-
-        .pros h4, .cons h4 {
-            font-size: 1rem;
-            margin-bottom: 0.8rem;
-            font-weight: 600;
-        }
-
-        .pros h4 { color: #27ae60; }
-        .cons h4 { color: #ff6b6b; }
-
-        .pros ul, .cons ul {
-            list-style: none;
-            padding-left: 0;
-        }
-
-        .pros li, .cons li {
-            font-size: 0.95rem;
-            padding: 0.4rem 0;
-            color: var(--text-primary);
-        }
-
-        .pros li:before {
-            content: "✓ ";
-            color: #27ae60;
-            font-weight: bold;
-        }
-
-        .cons li:before {
-            content: "✗ ";
-            color: #ff6b6b;
-            font-weight: bold;
-        }
-
-        .highlight-box {
-            background: rgba(0, 217, 255, 0.1);
-            border-left: 3px solid var(--accent);
-            padding: 1.3rem;
-            border-radius: 6px;
-            margin: 1.5rem 0;
-            color: var(--text-primary);
-        }
-
-        .architecture-diagram {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 2rem;
-            margin: 2rem 0;
-        }
-
-        .arch-row {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            margin: 0.8rem 0;
-        }
-
-        .arch-block {
-            flex: 1;
-            background: rgba(0, 217, 255, 0.08);
-            border: 1px solid var(--accent);
-            border-radius: 6px;
-            padding: 0.8rem 1rem;
-            font-size: 0.9rem;
-        }
-
-        .arch-block .block-label {
-            color: var(--accent);
-            font-size: 0.75rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 0.3rem;
-        }
-
-        .arch-block .block-detail {
-            color: var(--text-secondary);
-            font-size: 0.8rem;
-            margin-top: 0.2rem;
-        }
-
-        .arch-block .block-output {
-            color: var(--text-primary);
-            font-family: 'Monaco', 'Menlo', monospace;
-            font-size: 0.8rem;
-            margin-top: 0.3rem;
-        }
-
-        .arch-arrow {
-            color: var(--accent);
-            font-size: 1.4rem;
-            flex-shrink: 0;
-        }
-
-        .abstract-box {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-left: 3px solid var(--accent);
-            border-radius: 6px;
-            padding: 1.5rem 2rem;
-            margin: 2rem 0;
-            font-style: italic;
-            color: var(--text-secondary);
-            line-height: 1.8;
-        }
-
-        .abstract-box strong {
-            color: var(--accent);
-            font-style: normal;
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            display: block;
-            margin-bottom: 0.8rem;
-        }
-
-        .result-badge {
-            display: inline-block;
-            background: rgba(39, 174, 96, 0.15);
-            border: 1px solid #27ae60;
-            color: #27ae60;
-            padding: 0.3rem 0.8rem;
-            border-radius: 20px;
-            font-size: 0.9rem;
-            font-weight: 700;
-            margin: 0.2rem;
-        }
-
-        .references ol {
-            padding-left: 1.5rem;
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-            line-height: 1.8;
-        }
-
-        .references li {
-            margin-bottom: 0.6rem;
-        }
-
-        .conclusion {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            padding: 2rem;
-            border-radius: 6px;
-            margin: 2.5rem 0;
-        }
-
-        .conclusion h2 {
-            margin-top: 0;
-            border: none;
-            padding: 0;
-        }
-
-        @media (max-width: 768px) {
-            .container { padding: 2rem 1rem; }
-            .article-header h1 { font-size: 1.8rem; }
-            h2 { font-size: 1.4rem; }
-            .pros-cons { grid-template-columns: 1fr; }
-            .back-link, .theme-toggle { padding: 8px 12px; font-size: 0.85rem; }
-            .back-link { left: 10px; }
-            .theme-toggle { right: 10px; }
-            .arch-row { flex-direction: column; }
-            .arch-arrow { transform: rotate(90deg); align-self: center; }
-        }
-
-        body.light-mode .comparison-table th {
-            background: rgba(52, 152, 219, 0.1);
-        }
-
-        body.light-mode .highlight-box {
-            background: rgba(52, 152, 219, 0.1);
-            border-left-color: #3498db;
-        }
-
-        body.light-mode .arch-block {
-            background: rgba(52, 152, 219, 0.05);
-            border-color: #3498db;
-        }
-
-        body.light-mode .abstract-box {
-            color: var(--text-secondary);
-        }
-
-        /* --- tl interactive --- */
-        .tl { margin: 2.5rem 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
-        .tl-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: .8rem 1.1rem; border-bottom: 1px solid var(--border); }
-        .tl-btn { background: transparent; border: 1px solid var(--border); color: var(--text-secondary); cursor: pointer; font-family: inherit; font-size: .78rem; padding: .32rem .8rem; border-radius: 5px; transition: color .2s, border-color .2s; }
-        .tl-btn.on { color: var(--accent); border-color: var(--accent); }
-        .tl-panels { display: grid; grid-template-columns: 1.25fr 1fr; }
-        .tl-pane { position: relative; height: 380px; }
-        .tl-pane + .tl-pane { border-left: 1px solid var(--border); }
-        .tl-pane svg { display: block; width: 100%; height: 100%; }
-        .tl-tag { position: absolute; top: 10px; left: 14px; font-size: .68rem; letter-spacing: .09em; text-transform: uppercase; color: var(--text-secondary); opacity: .75; pointer-events: none; z-index: 2; }
-        .tl-fallback { display: none; align-items: center; justify-content: center; height: 100%; padding: 1.5rem; text-align: center; font-size: .82rem; color: var(--text-secondary); line-height: 1.6; }
-        .tl-readout, .tl-summary { padding: .6rem 1.1rem; border-top: 1px solid var(--border); font-size: .79rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-        .tl-readout b, .tl-summary b { color: var(--text-primary); }
-        .tl-sep { opacity: .35; margin: 0 .45rem; }
-        .tl-dim { opacity: .65; }
-        .tl-cross { color: #ff6b6b; }
-        .tl-note { padding: .85rem 1.1rem; border-top: 1px solid var(--border); font-size: .8rem; color: var(--text-secondary); line-height: 1.65; margin: 0; }
-        .tl-note strong { color: var(--text-primary); }
-        .tl-range { display: flex; align-items: center; gap: .55rem; font-size: .78rem; color: var(--text-secondary); }
-        .tl-range input { accent-color: var(--accent); width: 140px; }
-        .tl-range > span:last-child { color: var(--text-primary); min-width: 6.5em; }
-        @media (max-width: 760px) { .tl-panels { grid-template-columns: 1fr; } .tl-pane + .tl-pane { border-left: none; border-top: 1px solid var(--border); } .tl-pane { height: 300px; } }
-
-    </style>
     <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/article.css">
     <script src="../assets/site.js"></script>
 </head>
 <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
-    <a href="../index.html" class="back-link">← Back to Blog</a>
-    <button class="theme-toggle" id="themeToggle">Light Mode</button>
 
-    <div class="container">
+    <header class="bar wrap">
+        <a href="../index.html" class="name">
+            <svg class="mark" width="30" height="30" viewBox="-50 -50 100 100" aria-hidden="true">
+                <radialGradient id="mark" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="48"><stop offset=".1" stop-color="var(--mark-0)"/><stop offset=".55" stop-color="var(--mark-1)"/><stop offset="1" stop-color="var(--mark-2)"/></radialGradient>
+                <g fill="url(#mark)"><path id="petal-shape" d="M5 0Q10.3 -1.7 12.9 -2.5Q15.5 -3.3 18 -4Q20.6 -4.6 23 -4.8Q25.5 -5 27.9 -4.6Q30.3 -4.2 32.5 -3.2Q34.6 -2.1 36.5 -0.4Q38.3 1.4 39.6 3.6Q41 5.9 41.7 8.4Q42.4 11 42.5 13.5Q42.6 16.1 42.2 18.4Q41.8 20.8 40.9 22.7Q40.1 24.6 40.1 24.6Q40.1 24.6 39 25.9Q37.8 27.3 36.6 28Q35.3 28.8 34.1 28.9Q32.8 29 31.6 28.5Q30.5 28 29.4 26.9Q28.3 25.9 27.2 24.3Q26.2 22.7 25.2 20.7Q24.1 18.8 22.9 16.5Q21.7 14.3 20.2 12Q18.7 9.7 16.8 7.6Q14.9 5.5 12.6 3.9Q10.2 2.3 7.6 1.1Z" transform="rotate(24)"/><use href="#petal-shape" transform="rotate(60)"/><use href="#petal-shape" transform="rotate(120)"/><use href="#petal-shape" transform="rotate(180)"/><use href="#petal-shape" transform="rotate(240)"/><use href="#petal-shape" transform="rotate(300)"/></g>
+                <circle r="6.5" fill="var(--mark-core)"/>
+            </svg>
+            AI / ML Blog
+        </a>
+        <nav aria-label="Main">
+            <a href="../index.html#topics">Topics</a>
+            <a href="../index.html#articles">Articles</a>
+            <a href="https://github.com/egigj-dev/my-blog">GitHub</a>
+        </nav>
+        <button type="button" class="theme" id="themeBtn" aria-label="Switch theme">
+            <svg width="18" height="18" viewBox="-1 -1 17 17" fill="none" aria-hidden="true"><path id="themeIco" d="M7.5 1.5A6 6 0 1012.5 13 4.5 4.5 0 017.5 1.5z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        </button>
+    </header>
+
+    <main>
         <article class="content" id="main-content">
-            <div class="article-header">
+            <header class="article-header">
+                <span class="drawing" data-drawing="transfer"></span>
                 <div class="article-category">Transfer Learning · Computer Vision</div>
                 <h1>Transfer Learning for CIFAR-10: A Feature-Extraction Approach Using EfficientNetB0</h1>
                 <div class="article-meta">
@@ -458,7 +52,7 @@
                     <span>March 2026</span>
                     <span>15 min read</span>
                 </div>
-            </div>
+            </header>
 
             <div class="abstract-box">
                 <strong>Abstract</strong>
@@ -510,7 +104,7 @@
                         <div class="block-output">Output: (m, 224, 224, 3)</div>
                     </div>
                 </div>
-                <div class="arch-row" style="justify-content: center;">
+                <div class="arch-row">
                     <div class="arch-arrow">↓</div>
                 </div>
                 <div class="arch-row">
@@ -521,7 +115,7 @@
                         <div class="block-detail">trainable = False · ~4.05M params without the top layer</div>
                     </div>
                 </div>
-                <div class="arch-row" style="justify-content: center;">
+                <div class="arch-row">
                     <div class="arch-arrow">↓</div>
                 </div>
                 <div class="arch-row">
@@ -531,7 +125,7 @@
                         <div class="block-output">Output: (m, 512)</div>
                     </div>
                 </div>
-                <div class="arch-row" style="justify-content: center;">
+                <div class="arch-row">
                     <div class="arch-arrow">↓</div>
                 </div>
                 <div class="arch-row">
@@ -541,7 +135,7 @@
                         <div class="block-output">Output: (m, 256)</div>
                     </div>
                 </div>
-                <div class="arch-row" style="justify-content: center;">
+                <div class="arch-row">
                     <div class="arch-arrow">↓</div>
                 </div>
                 <div class="arch-row">
@@ -596,25 +190,25 @@
                 If end-to-end validation accuracy fell below 87%, a fine-tuning fallback was designed to unfreeze the top 20 EfficientNetB0 layers and continue at lr = 5×10⁻⁵. In practice, this fallback was never triggered.
             </p>
 
-            <div class="tl" id="tl">
-                <div class="tl-bar">
-                    <button class="tl-btn on" id="tl-freeze">Backbone: frozen</button>
-                    <label class="tl-range">Features
+            <div class="viz" id="tl">
+                <div class="viz-bar">
+                    <button class="viz-chip on" id="tl-freeze">Backbone: frozen</button>
+                    <label>Features
                         <input type="range" id="tl-morph" min="0" max="1" step="0.01" aria-label="Feature quality">
                         <span id="tl-morphv"></span>
                     </label>
                 </div>
-                <div class="tl-panels">
-                    <div class="tl-pane">
-                        <div class="tl-tag">Latent space &middot; 10 CIFAR-10 classes</div>
-                        <div class="tl-3d" id="tl-3d" style="height:100%">
-                            <div class="tl-fallback" id="tl-fallback">3D view unavailable &mdash; WebGL could not start. The synthetic probe calculation below is unaffected.</div>
+                <div class="viz-panels">
+                    <div class="viz-pane">
+                        <div class="viz-tag">Latent space &middot; 10 CIFAR-10 classes</div>
+                        <div id="tl-3d" style="height:100%">
+                            <div class="viz-fallback" id="tl-fallback">3D view unavailable &mdash; WebGL could not start. The synthetic probe calculation below is unaffected.</div>
                         </div>
                     </div>
-                    <div class="tl-pane"><div class="tl-tag">Where the gradient goes</div><svg id="tl-stack" aria-label="Frozen backbone and trainable head"></svg></div>
+                    <div class="viz-pane"><div class="viz-tag">Where the gradient goes</div><svg id="tl-stack" aria-label="Frozen backbone and trainable head"></svg></div>
                 </div>
-                <div class="tl-readout" id="tl-readout"></div>
-                <p class="tl-note"><strong>The cloud is illustrative</strong> &mdash; real EfficientNetB0 embeddings are 1280-dimensional and cannot be drawn, so this is a stand-in that runs from unstructured noise to well-separated clusters.
+                <div class="viz-readout" id="tl-readout"></div>
+                <p class="viz-note"><strong>The cloud is illustrative</strong> &mdash; real EfficientNetB0 embeddings are 1280-dimensional and cannot be drawn, so this is a stand-in that runs from unstructured noise to well-separated clusters.
                 <strong>The accuracy is computed on these synthetic points, not on CIFAR-10.</strong> A nearest-centroid linear probe is fitted on 60% of the points and scored on the held-out 40%, recomputed every time you move the slider.
                 Drag <em>Features</em> to the left and the probe collapses to chance: with no class structure in the representation, no linear head can recover it. Drag it right and the same probe becomes near-perfect without a single layer of the backbone changing. That is the whole argument for freezing &mdash; if the representation already separates the classes, the only thing left to fit is a head of <strong>12,810 parameters for a hypothetical 1280→10 linear head, roughly 0.3% of the backbone-plus-linear-head model; the reported 512→256→10 head above instead has 791,306 trainable parameters plus 1,536 non-trainable BatchNorm statistics</strong>.</p>
 
@@ -754,7 +348,21 @@
             </div>
 
         </article>
-    </div>
+    </main>
+
+    <footer class="wrap">
+        <div>
+            <strong>Egi Gjineci</strong>
+            <p>AI/ML Engineer, Tirana, Albania</p>
+        </div>
+        <nav aria-label="Contact">
+            <a href="https://www.linkedin.com/in/egi-g-719a6b201/">LinkedIn</a>
+            <a href="https://github.com/egigj-dev">GitHub</a>
+            <a href="mailto:egigj.dev@gmail.com">Email</a>
+        </nav>
+    </footer>
+
+    <script src="../assets/drawings.js"></script>
 
     <script>
 

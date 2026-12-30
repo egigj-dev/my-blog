@@ -2,6 +2,7 @@
 (function () {
     'use strict';
     if (window.Chart && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) Chart.defaults.animation = false;
+    if (window.Chart) { Chart.defaults.font.family = '"IBM Plex Mono", ui-monospace, monospace'; Chart.defaults.font.size = 13; }
     var saved;
     try {
         saved = localStorage.getItem('theme');
@@ -15,11 +16,10 @@
         document.documentElement.dataset.theme = light ? 'light' : 'dark';
         document.body.classList.toggle('light', light);
         document.body.classList.toggle('light-mode', light);
-        var button = document.getElementById('themeToggle') || document.getElementById('themeBtn');
+        var button = document.getElementById('themeBtn');
         if (button) {
             button.setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme');
             button.setAttribute('aria-pressed', String(light));
-            if (button.id === 'themeToggle') button.textContent = light ? 'Dark Mode' : 'Light Mode';
         }
         var icon = document.getElementById('themeIco');
         if (icon) icon.setAttribute('d', light
@@ -39,7 +39,7 @@
     }
     document.addEventListener('DOMContentLoaded', function () {
         apply();
-        var button = document.getElementById('themeToggle') || document.getElementById('themeBtn');
+        var button = document.getElementById('themeBtn');
         if (button) button.addEventListener('click', function () {
             light = !light; saved = light ? 'light' : 'dark';
             try { localStorage.setItem('theme', saved); } catch (_) {}
@@ -47,7 +47,7 @@
         });
         // Give generated toggle controls meaningful states, including later changes.
         function states() {
-            document.querySelectorAll('button[class*="chip"],button.tl-btn,button.fx-btn,button.graph-btn,button.fx-tab').forEach(function (b) {
+            document.querySelectorAll('button.viz-chip').forEach(function (b) {
                 var selected = String(b.classList.contains('on') || b.classList.contains('active'));
                 b.setAttribute(b.getAttribute('role') === 'tab' ? 'aria-selected' : 'aria-pressed', selected);
             });
