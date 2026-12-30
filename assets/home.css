@@ -29,7 +29,8 @@ nav a:hover { color: var(--accent); }
 .theme:hover { color: var(--accent); }
 
 /* Headings */
-h1 { margin: clamp(28px, 5vw, 56px) 0 clamp(8px, 2vw, 28px); font-size: clamp(36px, 6.4vw, 72px); font-weight: 310; line-height: 1.12; letter-spacing: -.022em; text-wrap: balance; max-width: 11em; }
+/* A quiet line on the bloom's own axis, in its colors, so the drawing stays the main thing */
+h1 { margin: clamp(24px, 3.4vw, 44px) 0 clamp(10px, 2.8vw, 36px); color: var(--soft); font-size: clamp(27px, 3.1vw, 36px); font-weight: 300; line-height: 1.25; letter-spacing: -.012em; text-align: center; text-wrap: balance; }
 h1 em { color: var(--accent); }
 #articles > h2 { margin: 0 0 24px; font-size: clamp(30px, 4vw, 40px); font-weight: 330; letter-spacing: -.015em; }
 
