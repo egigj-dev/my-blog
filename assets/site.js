@@ -23,7 +23,7 @@
         }
         var icon = document.getElementById('themeIco');
         if (icon) icon.setAttribute('d', light
-            ? 'M7.5 1.5A6 6 0 1012.5 13 4.5 4.5 0 017.5 1.5z'
+            ? 'M7.2 1.51A6 6 0 1 0 13.49 7.8A4.7 4.7 0 0 1 7.2 1.51z'
             : 'M7.5 1v1M7.5 13v1M1 7.5H0M15 7.5h-1M3.05 3.05l-.7-.7M12.65 12.65l-.7-.7M3.05 11.95l-.7.7M12.65 2.35l-.7.7M7.5 4.5a3 3 0 100 6 3 3 0 000-6z');
         if (window.Chart && Chart.instances) Object.values(Chart.instances).forEach(function (chart) {
             var color = light ? '#445566' : '#a0adb8';

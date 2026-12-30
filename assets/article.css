@@ -132,9 +132,13 @@ pre code, .code-block code { padding: 0; background: none; font-size: inherit; }
 .viz-chip.on { border-color: var(--accent); background: var(--bg-card); color: var(--text-primary); }
 .viz-bar label { display: flex; align-items: center; gap: 10px; }
 .viz-bar label span { font-variant-numeric: tabular-nums; }
-.viz-bar label > span:last-child { min-width: 3.4em; color: var(--text-primary); }
+.viz-bar label > span:last-child { min-width: 3.4em; white-space: nowrap; color: var(--text-primary); }
 .viz select { align-self: flex-start; min-height: 40px; margin: 0 20px 14px; padding: 6px 14px; border: 1px solid var(--border); border-radius: 20px; background: var(--bg-card); color: var(--text-primary); font: 13.5px/1.6 var(--mono); }
-.viz input[type="range"] { width: 150px; accent-color: var(--accent); }
+.viz input[type="range"] { appearance: none; width: 150px; height: 24px; margin: 0; background: none; cursor: pointer; }
+.viz input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--soft) 45%, transparent); }
+.viz input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--soft) 45%, transparent); }
+.viz input[type="range"]::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 50%; background: var(--accent); }
+.viz input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: var(--accent); }
 .viz-panels { display: grid; grid-template-columns: 1.15fr 1fr; }
 .viz-pane { position: relative; display: flex; flex-direction: column; height: 380px; }
 .viz-pane + .viz-pane { border-left: 1px solid var(--border); }
@@ -151,10 +155,8 @@ pre code, .code-block code { padding: 0; background: none; font-size: inherit; }
 .viz-sep { margin: 0 6px; opacity: .45; }
 .viz-good { color: var(--good); }
 .viz-bad, .viz-cross { color: var(--bad); }
-/* Activation Functions: the numbers and the slider sit in the corners of the plot */
-.viz-corner { position: absolute; z-index: 2; top: 12px; right: 20px; color: var(--soft); font: 13px/1.6 var(--mono); text-align: right; pointer-events: none; }
-.viz-corner b { color: var(--accent); font-weight: inherit; }
-.viz-pane > input { position: absolute; z-index: 2; top: 12px; left: 20px; }
+.viz-values { display: flex; flex-wrap: wrap; gap: 4px 20px; font-variant-numeric: tabular-nums; }
+.viz-values span { min-width: 8.5em; }
 .viz-key { color: var(--soft); font: 13.5px var(--mono); }
 .viz-key span { margin-left: 18px; }
 .viz-key i { display: inline-block; width: 18px; margin-right: 8px; border-top: 2px solid var(--accent); vertical-align: middle; }
