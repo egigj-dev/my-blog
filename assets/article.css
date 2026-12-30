@@ -142,7 +142,7 @@ pre code, .code-block code { padding: 0; background: none; font-size: inherit; }
 .viz-panels { display: grid; grid-template-columns: 1.15fr 1fr; }
 .viz-pane { position: relative; display: flex; flex-direction: column; height: 380px; }
 .viz-pane + .viz-pane { border-left: 1px solid var(--border); }
-.viz-pane > svg { flex: 1; min-height: 0; width: 100%; }
+.viz-pane > svg, .viz-pane > [id$="-3d"] { flex: 1; min-height: 0; width: 100%; }
 .viz > svg { display: block; width: 100%; max-width: 640px; height: auto; margin-inline: auto; }
 .viz svg { font-family: Fraunces, Georgia, serif; }
 .viz-tag { padding: 12px 20px 4px; }
