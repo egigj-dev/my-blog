@@ -79,7 +79,7 @@ details li { margin: 6px 0; }
 .card:hover .drawing, .card:focus-visible .drawing { opacity: 1; }
 .icon { overflow: visible; width: 96px; height: 96px; }
 .icon .dot { fill: var(--dot); }
-.card h3 { margin: 0; font-size: 22px; font-weight: 450; line-height: 1.25; }
+.card h3 { margin: 0; text-wrap: balance; font-size: 22px; font-weight: 450; line-height: 1.25; }
 .card:hover h3 { color: var(--accent); }
 .card p { margin: 6px 0 10px; color: var(--soft); font-size: 16px; line-height: 1.4; }
 .card small { color: var(--soft); font: 13px "IBM Plex Mono", ui-monospace, monospace; }

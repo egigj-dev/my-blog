@@ -114,15 +114,31 @@
           for (let k = 0; k < 4; k++) { const l = (k + 1) % 4; if (v[k] * v[l] < 0) { const q = v[k] / (v[k] - v[l]); hit.push([mix(at[k][0], at[l][0], q), mix(at[k][1], at[l][1], q)]); } }
           if (hit.length === 2) cuts.push(hit);
         }
-        return cuts;
+        /* join the short pieces end to end, so that each ring is one smooth line */
+        const near = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) < 1e-9, whole = [];
+        while (cuts.length) {
+          const path = cuts.pop();
+          for (let found = true; found;) {
+            found = false;
+            for (let i = cuts.length - 1; i >= 0; i--) {
+              const [a, b] = cuts[i], end = path[path.length - 1];
+              if (near(a, end)) path.push(b); else if (near(b, end)) path.push(a);
+              else if (near(a, path[0])) path.unshift(b); else if (near(b, path[0])) path.unshift(a);
+              else continue;
+              cuts.splice(i, 1); found = true;
+            }
+          }
+          whole.push(path);
+        }
+        return whole;
       });
       return ({ ctx, W, t, dt, live, c }) => {
         const k = Math.min(W / (2 * XR), H / (2 * YR)), X = x => W / 2 + x * k, Y = y => H / 2 - y * k;
-        rings.forEach((cuts, i) => {
+        rings.forEach((paths, i) => {
           /* a slow ripple runs from the outer rings into the basins */
           const lit = Math.max(0, Math.cos((t * 0.35 + i / rings.length) * TAU)) ** 6;
           ctx.globalAlpha = 0.42 + 0.4 * lit; ctx.lineWidth = 0.8 + 0.5 * lit; ctx.beginPath();
-          cuts.forEach(([a, b]) => { ctx.moveTo(X(a[0]), Y(a[1])); ctx.lineTo(X(b[0]), Y(b[1])); }); ctx.stroke();
+          paths.forEach(path => path.forEach(([x, y], n) => { n ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)); })); ctx.stroke();
         });
         points.forEach((p, i) => {
           if ((p.wait -= dt) > 0) return;
@@ -375,7 +391,7 @@
     const middle = new IntersectionObserver(entries => {
       if (touch.matches) entries.forEach(e => { cards.find(card => card.link === e.target).awake = e.isIntersecting; });
     }, { rootMargin: '-42% 0px -42% 0px' });
-    const sizes = new ResizeObserver(() => { cards.forEach(card => card.measure()); if (still.matches) run(); });
+    const sizes = new ResizeObserver(() => { cards.forEach(card => { card.measure(); card.paint(0); }); });
     cards.forEach(card => {
       const link = card.link = card.box.closest('a') || card.box;
       seen.observe(card.box); middle.observe(link); sizes.observe(card.box);
