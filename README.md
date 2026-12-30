@@ -4,16 +4,7 @@ Articles on deep learning fundamentals, with interactive visualizations you can 
 
 ## Articles
 
-| Article | Topic | Interactive feature |
-| --- | --- | --- |
-| [Backpropagation and Autodiff](articles/backpropagation.html) | Foundations | Live forward and backward values for one neuron |
-| [Activation Functions](articles/activation-functions.html) | Foundations | Function and derivative explorer |
-| [Optimization Techniques](articles/optimization-techniques.html) | Training | Optimizers on a synthetic 3D loss surface |
-| [Regularization Techniques](articles/regularization-techniques.html) | Training | L1 and L2 constraint geometry, dropout subnetworks |
-| [Data Augmentation](articles/data-augmentation.html) | Training | Effect of transforms on a synthetic decision boundary |
-| [AlexNet Paper Walkthrough](articles/alexnet-paper.html) | Computer vision | 3D architecture and parameter breakdown |
-| [Transfer Learning for CIFAR-10](articles/cifar10-transfer-learning.html) | Computer vision | Synthetic latent space with a linear probe |
-| [Model Evaluation and Calibration](articles/model-evaluation-calibration.html) | Evaluation | Reliability diagram with temperature scaling, on synthetic data |
+The homepage lists every article: <https://egigj-dev.github.io/my-blog/#articles>. The list itself is [`content/articles.json`](content/articles.json).
 
 ## How results are labelled
 
@@ -22,22 +13,27 @@ Articles distinguish paper results, the author's reported project results, value
 ## Project structure
 
 ```
-index.html              Homepage, article cards, topic graph section and fallback list
-articles/               Eight HTML articles sharing theme and accessibility assets
-assets/brain-graph.js   Topic graph data and rendering; add new articles here
+content/articles.json   The list of articles. Change this and the homepage follows
+index.html              Homepage. Its article parts are written by scripts/build.py
+articles/               HTML articles sharing theme and accessibility assets
+assets/bloom.js         Draws the bloom, one petal per article
+assets/bloom-map.js     Makes the bloom answer to pointer, touch and keyboard
+assets/home.css         Homepage colors and layout
+assets/icons/           One small line drawing per article card
 assets/viz-core.js      Shared helpers for the article visualizations
 assets/site.js          Shared theme (theme key, legacy migration, storage fallback)
 assets/site.css         Shared focus, responsive and reduced-motion styles
-assets/card-thumbnails.js  Isolated decorative card renderers
 assets/*.js             One visualization module per article
-scripts/check_site.py   Static link, graph and JavaScript syntax checks
+scripts/build.py        Checks the list and writes the homepage from it
+scripts/test_build.py   Tests for build.py
+scripts/check_site.py   Static link and JavaScript syntax checks
 ```
 
 ## Browser dependencies
 
-There is no build step, but some scripts and fonts load from CDNs:
+Some scripts and fonts load from CDNs:
 
-- Homepage: GSAP and ScrollTrigger (optional animation), Google Fonts. The topic graph has no library dependency.
+- Homepage: Google Fonts only. The bloom has no library dependency.
 - Articles: D3, GSAP, Chart.js and Three.js, depending on the article.
 
 If a CDN is unavailable, the homepage and its article links still work. Interactive figures in articles may not render.
@@ -45,6 +41,7 @@ If a CDN is unavailable, the homepage and its article links still work. Interact
 ## Local preview
 
 ```bash
+python3 scripts/build.py
 python3 -m http.server 8000
 ```
 
@@ -52,14 +49,37 @@ Then open <http://localhost:8000>.
 
 ## Adding an article
 
-1. Create `articles/your-article.html`, using an existing article as a template.
-2. Add a card to `.art-grid` in `index.html`.
-3. Add it to the fallback list in `index.html` and to `graph.nodes` in `assets/brain-graph.js`, with any relationships it has.
-4. Run the checks below and update both article inventories when adding URLs.
+1. Add the page as `articles/your-article.html`, using an existing article as a template. It must say "N min read" somewhere.
+2. Add an entry to `content/articles.json`:
+
+```json
+{
+  "page": "your-article.html",
+  "title": "Your Article",
+  "topic": "Training",
+  "summary": "One or two sentences for the card.",
+  "ideas": {
+    "Gradients": "Why this article is about gradients"
+  },
+  "related": {
+    "alexnet-paper.html": "Why these two belong together"
+  }
+}
+```
+
+The bloom gets a petal, and the card, the lists and the connections follow. The order of the list is the order on the page.
+
+- `topic` must be one of the names in `topics` at the top of the file. Add a new one there first.
+- `ideas` is optional. Articles that use the same idea are connected. Spell it the same way each time.
+- `related` is optional. Write it on one of the two articles, and it works in both directions.
+- `icon` is optional: the name of a drawing in `assets/icons`, without `.svg`. Without it, the card shows a small bloom.
+
+To remove an article, delete its entry and its page.
 
 ## Checks
 
 ```bash
+python3 scripts/test_build.py
 python3 scripts/check_site.py
 python3 scripts/validate.py
 node scripts/test-numerics.js
@@ -69,12 +89,14 @@ Python standard-library checks and Node VM regressions require no installed pack
 
 ## Deployment
 
-The site deploys from the root of `main` through GitHub Pages.
+Every push to `main` runs `.github/workflows/publish.yml`. It builds the homepage, runs the checks, and publishes the result to GitHub Pages. If the list has a mistake or a check fails, nothing is published and the current site stays up. The Actions tab shows the reason. Pull requests run the same checks without publishing.
+
+This needs **Settings > Pages > Source** set to **GitHub Actions**.
 
 ## Known limitations
 
-- The newsletter form on the homepage is a placeholder and does not submit anywhere.
-- On screens under 600 px, the topic graph is replaced by a grouped article list.
+- The bloom is drawn for up to about 16 articles. Beyond that it gets crowded.
+- After an edit on GitHub, the published homepage is up to date but `index.html` in the repository is not, until someone runs `scripts/build.py` and commits it.
 - Article pages have not been fully reviewed for keyboard and screen-reader use.
 
 ## Author

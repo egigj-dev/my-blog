@@ -81,28 +81,22 @@ for (const file of ['loss-landscape','regularization-geometry','transfer-latent'
     vm.runInNewContext(code,{window:{VizCore:core},document:doc});
     assert.ok(Object.values(nodes).some(n=>n.children.some(c=>c.textContent.includes('D3 could not load'))));
 }
-// The homepage must boot with all CDN globals missing.
-const home=fs.readFileSync('index.html','utf8');
-const scripts=[...home.matchAll(/<script>([^]*?)<\/script>/g)].map(m=>m[1]);
-const homeNodes={}; let homeReady;
-const homeDocument={getElementById:id=>homeNodes[id] ||= element(),querySelectorAll:()=>[]};
-const homeContext={window:{matchMedia:()=>({matches:true}),addEventListener:(name,f)=>homeReady=f},document:homeDocument};
-vm.runInNewContext(fs.readFileSync('assets/card-thumbnails.js','utf8'),homeContext);
-for (const code of scripts) vm.runInNewContext(code,homeContext);
-homeReady();
-// Base graph uses native SVG and keeps a grouped link list when rendering fails.
-let fallbackShown=false, graphWarning=false;
-homeDocument.readyState='complete';
-homeNodes.topics=element(); homeNodes.topics.classList.remove=()=>{fallbackShown=true};
-homeContext.console={warn(){graphWarning=true}};
-vm.runInNewContext(fs.readFileSync('assets/brain-graph.js','utf8'),homeContext);
-assert.equal(fallbackShown,true); assert.equal(graphWarning,true);
-assert.match(home,/id="graph-fallback"/);
-const failed=[element(),element()];
-failed.forEach(el=>{el.getAttribute=k=>k==='data-thumb'?'activation':null});
-homeContext.CardThumbnails.mountAll({querySelectorAll:()=>failed});
-failed.forEach(el=>assert.equal(el.textContent,'Decorative preview unavailable'));
-console.log('PASS: five article widgets and homepage boot without CDN libraries');
+// The bloom must draw real numbers for any sensible number of articles.
+const Bloom=require('../assets/bloom.js');
+const numbers=[], noop=(...args)=>numbers.push(...args.filter(v=>typeof v==='number'));
+const pen={createRadialGradient:(...args)=>{noop(...args);return {addColorStop(){}}}};
+for (const name of ['clearRect','beginPath','moveTo','lineTo','quadraticCurveTo','bezierCurveTo','arc','stroke','fill','save','restore']) pen[name]=noop;
+for (let n=2;n<=20;n++) {
+    const tips=Bloom.spread(n), bloom=Bloom.create(tips);
+    assert.equal(tips.length,n); assert.equal(bloom.petals.length,n);
+    for (let i=0;i<150;i++) Bloom.step(bloom,1/60);
+    Bloom.select(bloom,0,[1],false); Bloom.step(bloom,0,true);
+    Bloom.draw(pen,bloom,600,600,300,300,250,{st:['#000','#000','#000','#000'],dot:'#000',core:'#000',accent:'#000'},null);
+    bloom.petals.forEach(p=>assert.equal(Bloom.hit(bloom,300+125*Math.cos(p.base+.62*.5**1.5),300+125*Math.sin(p.base+.62*.5**1.5),300,300,250),p.i));
+    assert.equal(Bloom.hit(bloom,0,0,300,300,250),null);
+}
+assert.ok(numbers.length>1000 && numbers.every(Number.isFinite));
+console.log('PASS: five article widgets without CDN libraries, bloom with 2 to 20 petals');
 
 const headTrainable=(1280+1)*512+(512+1)*256+(256+1)*10+2*(512+256);
 assert.equal(headTrainable,791306);

@@ -1,0 +1,99 @@
+{
+  "topics": ["Foundations", "Computer Vision", "Training", "Evaluation"],
+
+  "articles": [
+    {
+      "page": "backpropagation.html",
+      "title": "Backpropagation and Autodiff",
+      "topic": "Foundations",
+      "icon": "backpropagation",
+      "summary": "The chain rule on a graph, a worked example you can change, and a small autodiff engine that runs.",
+      "ideas": {
+        "Gradients": "Backpropagation computes them"
+      }
+    },
+    {
+      "page": "activation-functions.html",
+      "title": "Activation Functions",
+      "topic": "Foundations",
+      "icon": "activation",
+      "summary": "The non-linear ingredient that makes deep learning possible.",
+      "ideas": {
+        "Gradients": "Saturation shrinks them as they flow backward",
+        "Non-linearity": "The reason activations exist"
+      }
+    },
+    {
+      "page": "alexnet-paper.html",
+      "title": "AlexNet Paper Walkthrough",
+      "topic": "Computer Vision",
+      "icon": "alexnet",
+      "summary": "The architecture that won ImageNet and kicked off the deep learning era.",
+      "ideas": {
+        "Convolution": "Deep convolutional stack on ImageNet"
+      },
+      "related": {
+        "activation-functions.html": "AlexNet popularized ReLU in deep CNNs",
+        "regularization-techniques.html": "AlexNet used dropout and data augmentation"
+      }
+    },
+    {
+      "page": "cifar10-transfer-learning.html",
+      "title": "Transfer Learning for CIFAR-10",
+      "topic": "Computer Vision",
+      "icon": "transfer",
+      "summary": "A frozen EfficientNetB0 backbone with cached features and a small classifier head.",
+      "ideas": {
+        "Convolution": "Early filters learn reusable visual features",
+        "Pretrained features": "Reuses a frozen ImageNet backbone"
+      }
+    },
+    {
+      "page": "optimization-techniques.html",
+      "title": "Optimization Techniques",
+      "topic": "Training",
+      "icon": "optimization",
+      "summary": "Feature scaling, batch norm, momentum, RMSProp, Adam, and LR decay.",
+      "ideas": {
+        "Gradients": "Optimizers turn them into updates",
+        "Loss surfaces": "Momentum and adaptive steps respond to curvature",
+        "Normalization": "Scaling and batch norm change conditioning"
+      }
+    },
+    {
+      "page": "regularization-techniques.html",
+      "title": "Regularization Techniques",
+      "topic": "Training",
+      "icon": "regularization",
+      "summary": "Stop your network memorizing noise. L1, L2, Dropout, and Early Stopping.",
+      "ideas": {
+        "Generalization": "Constrains the model to reduce overfitting"
+      }
+    },
+    {
+      "page": "data-augmentation.html",
+      "title": "Data Augmentation",
+      "topic": "Training",
+      "icon": "augmentation",
+      "summary": "Flips, crops, and color changes, and how to wire them into a PyTorch pipeline.",
+      "ideas": {
+        "Generalization": "Encodes invariances in the training data"
+      },
+      "related": {
+        "cifar10-transfer-learning.html": "Pretrained models need matching input preprocessing"
+      }
+    },
+    {
+      "page": "model-evaluation-calibration.html",
+      "title": "Model Evaluation and Calibration",
+      "topic": "Evaluation",
+      "icon": "calibration",
+      "summary": "Metrics that match the decision, and whether predicted probabilities can be trusted.",
+      "ideas": {
+        "Generalization": "Held-out data estimates it",
+        "Metrics": "Choosing what to measure",
+        "Uncertainty": "Whether predicted probabilities can be trusted"
+      }
+    }
+  ]
+}

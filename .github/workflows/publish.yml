@@ -1,0 +1,51 @@
+name: Check and publish the blog
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build the homepage from content/articles.json
+        run: python3 scripts/build.py
+
+      - name: Run the checks
+        run: |
+          python3 scripts/test_build.py
+          python3 scripts/check_site.py
+          python3 scripts/validate.py
+          git diff --check
+
+      - name: Collect the files to publish
+        run: |
+          mkdir _site
+          cp -r index.html favicon.svg articles assets _site/
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  # Runs only when the build above succeeded, and only for main.
+  publish:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

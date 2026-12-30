@@ -51,3 +51,7 @@ tmp/
 /card-thumbnails.js
 /card-thumbnails.css
 /demo.html
+
+# Python
+__pycache__/
+_site/

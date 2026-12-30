@@ -9,9 +9,6 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-ARTICLES = {'activation-functions', 'alexnet-paper', 'cifar10-transfer-learning',
-            'data-augmentation', 'optimization-techniques', 'regularization-techniques',
-            'backpropagation', 'model-evaluation-calibration'}
 errors = []
 
 class Page(HTMLParser):
@@ -31,7 +28,7 @@ class Page(HTMLParser):
         if tag == 'meta': self.meta[a.get('property', a.get('name'))] = a.get('content', '')
         if re.fullmatch('h[1-6]', tag): self.headings.append(int(tag[1]))
         if tag in ('title', 'h1'): self.capture = tag
-        if tag == 'script' and not a.get('src'): self.in_script = True; self.inline = []
+        if tag == 'script' and not a.get('src') and not a.get('type'): self.in_script = True; self.inline = []
         if tag == 'img' and not a.get('alt'): errors.append(f'{self.path}: image missing alt')
         if tag == 'input' and not (a.get('aria-label') or a.get('type') in ('hidden', 'submit')):
             # All current inputs require an explicit label for regression checks.
@@ -47,7 +44,6 @@ class Page(HTMLParser):
 
 paths = [ROOT / 'index.html', *sorted((ROOT / 'articles').glob('*.html'))]
 pages = {p: Page(p) for p in paths}
-if {p.stem for p in paths[1:]} != ARTICLES: errors.append('Expected exactly the eight stable article URLs')
 for p, page in pages.items():
     if page.headings.count(1) != 1 or page.headings[0] != 1: errors.append(f'{p}: expected one leading h1')
     for previous, current in zip(page.headings, page.headings[1:]):
@@ -72,7 +68,7 @@ for p, page in pages.items():
         readtime = re.search(r'(\d+) min read', p.read_text())
         card = re.search(r'href="articles/'+re.escape(p.name)+r'" class="card.*?</a>', paths[0].read_text(), re.S)
         if not card or not readtime or readtime.group(0) not in card.group(0): errors.append(f'{p}: reading time differs from card')
-# Shared assets must cover all nine pages; archived mislabeled rasters stay unpublished.
+# Shared assets must cover every page; archived mislabeled rasters stay unpublished.
 for p in paths:
     source = p.read_text()
     prefix = '../' if p.parent.name == 'articles' else ''
@@ -98,5 +94,5 @@ if node:
 else: print('SKIP: Node syntax and numerical/behavioral tests (Node unavailable)')
 if errors:
     print('\n'.join(errors)); raise SystemExit(1)
-print(f'PASS: {len(pages)} pages, eight stable article URLs, local links/assets/fragments, unique IDs, headings, metadata, reading times and published dependencies')
+print(f'PASS: {len(pages)} pages, local links/assets/fragments, unique IDs, headings, metadata, reading times and published dependencies')
 if node: print('PASS: standalone and inline JavaScript syntax')
