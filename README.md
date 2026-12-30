@@ -18,8 +18,9 @@ index.html              Homepage. Its article parts are written by scripts/build
 articles/               HTML articles sharing theme and accessibility assets
 assets/bloom.js         Draws the bloom, one petal per article
 assets/bloom-map.js     Makes the bloom answer to pointer, touch and keyboard
+assets/drawings.js      Moves the drawing on each article card, one function per drawing
 assets/home.css         Homepage colors and layout
-assets/icons/           One small line drawing per article card
+assets/icons/           The still version of each card drawing, shown without JavaScript
 assets/viz-core.js      Shared helpers for the article visualizations
 assets/site.js          Shared theme (theme key, legacy migration, storage fallback)
 assets/site.css         Shared focus, responsive and reduced-motion styles
@@ -33,7 +34,7 @@ scripts/check_site.py   Static link and JavaScript syntax checks
 
 Some scripts and fonts load from CDNs:
 
-- Homepage: Google Fonts only. The bloom has no library dependency.
+- Homepage: Google Fonts only. The bloom and the card drawings have no library dependency.
 - Articles: D3, GSAP, Chart.js and Three.js, depending on the article.
 
 If a CDN is unavailable, the homepage and its article links still work. Interactive figures in articles may not render.
@@ -72,7 +73,7 @@ The bloom gets a petal, and the card, the lists and the connections follow. The 
 - `topic` must be one of the names in `topics` at the top of the file. Add a new one there first.
 - `ideas` is optional. Articles that use the same idea are connected. Spell it the same way each time.
 - `related` is optional. Write it on one of the two articles, and it works in both directions.
-- `icon` is optional: the name of a drawing in `assets/icons`, without `.svg`. Without it, the card shows a small bloom.
+- `icon` is optional: the name of a drawing in `assets/icons`, without `.svg`. Without it, the card shows a small bloom. The moving version has the same name in `assets/drawings.js`; a drawing that is only in `assets/icons` stays still.
 
 To remove an article, delete its entry and its page.
 

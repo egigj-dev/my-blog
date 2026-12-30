@@ -74,6 +74,7 @@ class Build(unittest.TestCase):
         self.assertEqual(page.count('class="card"'), len(DATA['articles']) + 1)
         self.assertIn('Brand &lt;new&gt; and Gradients: also here.', page)
         self.assertNotIn('Brand <new>', page)
+        self.assertIn('data-drawing="petal"', page)  # no icon given, so the card gets the small bloom
 
     def test_building_twice_changes_nothing(self):
         once = build.build(DATA, PAGE)

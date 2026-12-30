@@ -71,10 +71,13 @@ details li { margin: 6px 0; }
 /* Article cards */
 #articles { margin-top: 72px; scroll-margin-top: 24px; }
 .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-.card { display: flex; align-items: center; gap: 22px; padding: 22px 24px; border: 1px solid var(--rule); border-radius: 22px; color: inherit; text-decoration: none; transition: background .2s; }
+.card { display: flex; align-items: center; gap: 24px; padding: 20px 24px; border: 1px solid var(--rule); border-radius: 22px; color: inherit; text-decoration: none; transition: background .2s; }
 .card:hover { background: var(--card); }
-.card .icon { flex: none; overflow: visible; width: 84px; height: 84px; opacity: .8; transition: opacity .3s; }
-.card:hover .icon { opacity: 1; }
+/* The drawing moves slowly at rest and wakes up when the card is pointed at (assets/drawings.js) */
+.drawing { flex: none; display: grid; place-items: center; width: 176px; height: 116px; opacity: .72; transition: opacity .4s; }
+.drawing canvas { display: block; width: 100%; height: 100%; }
+.card:hover .drawing, .card:focus-visible .drawing { opacity: 1; }
+.icon { overflow: visible; width: 96px; height: 96px; }
 .icon .dot { fill: var(--dot); }
 .card h3 { margin: 0; font-size: 22px; font-weight: 450; line-height: 1.25; }
 .card:hover h3 { color: var(--accent); }
@@ -86,6 +89,7 @@ footer::before { content: ""; position: absolute; top: 0; left: 16px; right: 16p
 footer strong { font-size: 21px; font-weight: 430; }
 footer p { margin: 2px 0 0; color: var(--soft); font: 13.5px "IBM Plex Mono", ui-monospace, monospace; }
 
+@media (max-width: 1060px) { .cards { grid-template-columns: 1fr; } }
 @media (max-width: 880px) {
     /* The note sits between the drawing and the names, so a tap on a petal shows its text right there */
     #bloom-map { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
@@ -95,11 +99,11 @@ footer p { margin: 2px 0 0; color: var(--soft); font: 13.5px "IBM Plex Mono", ui
     #bloom-map .left { grid-area: 3 / 1; text-align: left; }
     #bloom-map .right { grid-area: 3 / 2; }
     #bloom-map li a { font-size: 17px; }
-    .groups, .cards { grid-template-columns: 1fr; }
+    .groups { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
     .bar { flex-wrap: wrap; }
     .bar nav { order: 3; flex-basis: 100%; }
-    .card { gap: 16px; padding: 18px; }
-    .card .icon { width: 60px; height: 60px; }
+    .card { flex-direction: column; align-items: stretch; gap: 14px; padding: 18px; }
+    .drawing { width: 100%; }
 }

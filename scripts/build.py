@@ -168,10 +168,12 @@ def reasons(data):
 def cards(data, root=ROOT):
     html = []
     for a in data['articles']:
-        icon = (root / 'assets/icons' / f'{a.get("icon", DEFAULT_ICON)}.svg').read_text(encoding='utf-8').strip()
+        name = a.get('icon', DEFAULT_ICON)
+        icon = (root / 'assets/icons' / f'{name}.svg').read_text(encoding='utf-8').strip()
         html += [
             f'<a href="articles/{escape(a["page"])}" class="card">',
-            f'  {icon}',
+            # assets/drawings.js puts the moving version of the drawing in this span
+            f'  <span class="drawing" data-drawing="{escape(name)}">{icon}</span>',
             '  <div>',
             f'    <h3>{escape(a["title"])}</h3>',
             f'    <p>{escape(a["summary"])}</p>',
