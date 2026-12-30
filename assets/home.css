@@ -1,13 +1,14 @@
-/* Home page. The colors are set once here, for light and for dark. */
+/* Home page. The colors are set once here, for light and for dark.
+   They stay soft on purpose: the words come first, and the drawings sit behind them. */
 :root {
     color-scheme: light;
-    --bg: #fdf8f6; --ink: #3a1a33; --soft: #75596d; --accent: #ad3f69; --rule: #ecdcdc; --card: #fbeae8;
-    --line-0: #5b2348; --line-1: #a8406f; --line-2: #d9809a; --line-3: #eda88e; --dot: #b8406f; --core: #5b2348;
+    --bg: #fdfbfa; --ink: #2f1f2b; --soft: #6b5a66; --accent: #9a4766; --rule: #ece4e4; --card: #f9f3f2;
+    --line-0: #6f4560; --line-1: #ab5f7e; --line-2: #d18fa3; --line-3: #e5b09b; --dot: #b8698a; --core: #84586f;
 }
 :root[data-theme="dark"] {
     color-scheme: dark;
-    --bg: #17111a; --ink: #dcc9cf; --soft: #a08d9a; --accent: #cb8a9f; --rule: #332634; --card: #211925;
-    --line-0: #b48fa3; --line-1: #a9718a; --line-2: #8f6079; --line-3: #8a6964; --dot: #c08a9b; --core: #b48fa3;
+    --bg: #161118; --ink: #ddd2d7; --soft: #a4969f; --accent: #c993a4; --rule: #2d2730; --card: #1e1a21;
+    --line-0: #ad8a9d; --line-1: #a2708a; --line-2: #8a5d74; --line-3: #85665f; --dot: #b27f91; --core: #a0808f;
 }
 
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
@@ -36,7 +37,7 @@ h1 em { color: var(--accent); }
 
 /* Bloom: names on both sides of the drawing, or under it on small screens */
 #bloom-map { display: grid; grid-template-columns: 226px minmax(0, 1fr) 226px; }
-.stage { grid-area: 1 / 1 / 2 / 4; position: relative; min-height: 640px; }
+.stage { grid-area: 1 / 1 / 2 / 4; position: relative; min-height: 580px; }
 #bloom { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
 #bloom-map ul { position: relative; z-index: 1; margin: 0; padding: 0; list-style: none; display: grid; grid-template-rows: repeat(var(--rows), minmax(104px, 1fr)); pointer-events: none; }
 #bloom-map li { align-self: center; pointer-events: auto; transition: opacity .3s; }
@@ -45,11 +46,12 @@ h1 em { color: var(--accent); }
 #bloom-map li a { display: block; padding: 8px 0; color: inherit; font-size: 20px; font-weight: 430; line-height: 1.22; text-decoration: none; text-wrap: balance; }
 #bloom-map li a span { display: block; min-height: 2.8em; margin-top: 4px; color: var(--soft); font: 13px/1.4 "IBM Plex Mono", ui-monospace, monospace; }
 #bloom-map li a:hover, #bloom-map .is-active a, #bloom-map .is-near span { color: var(--accent); }
-#bloom-map .is-dim { opacity: .38; }
+#bloom-map .is-dim { opacity: .5; }
 
-/* The note under the bloom keeps its height, so the page doesn't jump while pointing */
-#bloom-note { grid-area: 2 / 1 / 3 / 4; display: grid; align-content: center; gap: 6px; min-height: 176px; margin-top: 20px; padding: 22px 28px; border-radius: 26px; background: var(--card); }
-#bloom-note p { max-width: 72ch; margin: 0; }
+/* The note under the bloom is plain text. It keeps its height, so the page doesn't jump while pointing */
+#bloom-note { grid-area: 2 / 1 / 3 / 4; min-height: 128px; margin-top: 12px; text-align: center; }
+#bloom-note p { max-width: 72ch; margin: 0 auto 6px; text-wrap: balance; }
+#bloom-note > p:only-child { color: var(--soft); font-size: 16px; }
 #bloom-note strong { font-size: 21px; font-weight: 480; }
 #bloom-note a { color: var(--accent); text-underline-offset: 4px; }
 #bloom-note .why { color: var(--soft); font-size: 16px; }
@@ -69,11 +71,12 @@ details li { margin: 6px 0; }
 /* Article cards */
 #articles { margin-top: 72px; scroll-margin-top: 24px; }
 .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-.card { display: flex; align-items: center; gap: 24px; padding: 22px 24px; border-radius: 26px; background: var(--card); color: inherit; text-decoration: none; }
-.card .icon { flex: none; overflow: visible; width: 112px; height: 112px; padding: 14px; border-radius: 50%; background: var(--bg); transition: transform .4s; }
-.card:hover .icon { transform: rotate(8deg) scale(1.04); }
+.card { display: flex; align-items: center; gap: 22px; padding: 22px 24px; border: 1px solid var(--rule); border-radius: 22px; color: inherit; text-decoration: none; transition: background .2s; }
+.card:hover { background: var(--card); }
+.card .icon { flex: none; overflow: visible; width: 84px; height: 84px; opacity: .8; transition: opacity .3s; }
+.card:hover .icon { opacity: 1; }
 .icon .dot { fill: var(--dot); }
-.card h3 { margin: 0; font-size: 22px; font-weight: 430; line-height: 1.25; }
+.card h3 { margin: 0; font-size: 22px; font-weight: 450; line-height: 1.25; }
 .card:hover h3 { color: var(--accent); }
 .card p { margin: 6px 0 10px; color: var(--soft); font-size: 16px; line-height: 1.4; }
 .card small { color: var(--soft); font: 13px "IBM Plex Mono", ui-monospace, monospace; }
@@ -98,6 +101,5 @@ footer p { margin: 2px 0 0; color: var(--soft); font: 13.5px "IBM Plex Mono", ui
     .bar { flex-wrap: wrap; }
     .bar nav { order: 3; flex-basis: 100%; }
     .card { gap: 16px; padding: 18px; }
-    .card .icon { width: 76px; height: 76px; padding: 9px; }
-    #bloom-note { padding: 20px; }
+    .card .icon { width: 60px; height: 60px; }
 }

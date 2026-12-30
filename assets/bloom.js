@@ -1,8 +1,9 @@
 /* The bloom: a neuron with one petal per article. Drawing only, no page code, so it can be tested on its own.
-   Every petal is a ribbon of fibres that opens, folds over itself and closes on three tips. */
+   Every petal is a ribbon of fibres that opens, folds over itself and closes on three tips.
+   At rest it is faint and almost still, so the words around it lead. A petal comes forward when a reader points at it. */
 (function (root) {
   'use strict';
-  const TAU = Math.PI * 2, SWIRL = 0.62, STEPS = 26;
+  const TAU = Math.PI * 2, SWIRL = 0.62, STEPS = 26, REST = 0.5; /* REST: how strong a petal is when nobody points at it, 0 to 1 */
   const smooth = (t, a, b) => { const q = Math.min(1, Math.max(0, (t - a) / (b - a))); return q * q * (3 - 2 * q); };
   const S = Array.from({ length: STEPS }, (_, i) => i / (STEPS - 1));
 
@@ -65,8 +66,8 @@
   function fibre(b, p, cx, cy, R, u, g) {
     const ease = 1 - Math.pow(1 - Math.min(1, Math.max(0, b.grown * 1.5 - p.i * 0.48 / b.petals.length)), 3);
     const L = R * (0.35 + 0.65 * ease) * (1 + 0.045 * p.glow);
-    const breath = Math.sin(b.time * 0.7 + p.i * 0.9), wide = b.width * (0.25 + 0.75 * ease) * (1 + 0.05 * breath + 0.24 * p.glow - 0.12 * p.dim);
-    const twist = 1.65 + 0.16 * Math.sin(b.time * 0.45 + p.i * 1.3), sway = 0.018 * Math.sin(b.time * 0.55 + p.i * 0.78) + p.lean;
+    const breath = Math.sin(b.time * 0.4 + p.i * 0.9), wide = b.width * (0.25 + 0.75 * ease) * (1 + 0.035 * breath + 0.24 * p.glow - 0.12 * p.dim);
+    const twist = 1.65 + 0.09 * Math.sin(b.time * 0.26 + p.i * 1.3), sway = 0.009 * Math.sin(b.time * 0.32 + p.i * 0.78) + p.lean;
     const out = new Array(STEPS * 2), tg = (g - 1) * b.gap, tl = 1 - 0.10 * Math.abs(g - 1);
     for (let j = 0; j < STEPS; j++) {
       const s = S[j], q = smooth(s, 0.42, 1);
@@ -84,7 +85,7 @@
     [0, 0.35, 0.7, 1].forEach((o, i) => g.addColorStop(o, c.st[i]));
     const scale = Math.min(1, R / 260), dots = [];
     b.petals.slice().sort((p, q) => p.glow - q.glow).forEach(p => {
-      const shade = 1 - 0.74 * p.dim;
+      const shade = (REST + (1 - REST) * p.glow) * (1 - 0.55 * p.dim);
       ctx.strokeStyle = g;
       for (let i = 0; i < b.per * 3; i++) {
         const u = -1 + 2 * i / (b.per * 3 - 1), k = Math.abs(u), t = Math.floor(i / b.per);
@@ -96,9 +97,9 @@
           const x = pts[STEPS * 2 - 2], y = pts[STEPS * 2 - 1];
           if (t === 1) p.tip = { x, y };
           dots.push([x, y, t === 1 ? 0 : 2.6 * scale, shade]);
-          /* a signal running from the core to the tip */
+          /* a signal running from the core to the tip, only in petals that are pointed at */
           const phase = (b.time / 6.5 + p.i * 0.37 + t * 0.21) % 1;
-          if (b.time > 1.5 && (t === 1 || p.glow > 0.3) && phase < 0.72) {
+          if (p.glow > 0.3 && phase < 0.72) {
             const j = Math.floor(phase / 0.72 * (STEPS - 7)), a = Math.sin(phase / 0.72 * Math.PI) * shade;
             ctx.save(); ctx.strokeStyle = c.accent;
             for (let n = 0; n < 5; n++) { ctx.globalAlpha = a * (n + 1) / 5; ctx.lineWidth = (0.8 + n * 0.35) * scale; curve(ctx, pts.slice((j + n) * 2, (j + n + 2) * 2)); }
@@ -127,14 +128,14 @@
 
     /* tips and the soft lines to the labels */
     b.petals.forEach((p, i) => {
-      const a = anchors && anchors[i], shade = 1 - 0.6 * p.dim;
+      const a = anchors && anchors[i], shade = (REST + (1 - REST) * p.glow) * (1 - 0.5 * p.dim);
       if (a && b.grown > 0.85) {
         const m = (p.tip.x + a.x) / 2;
         ctx.strokeStyle = c.accent; ctx.lineWidth = 1 + 0.7 * p.glow; ctx.globalAlpha = (0.45 + 0.5 * p.glow) * shade * smooth(b.grown, 0.85, 1);
         ctx.beginPath(); ctx.moveTo(p.tip.x, p.tip.y); ctx.bezierCurveTo(m, p.tip.y, m, a.y, a.x, a.y); ctx.stroke();
       }
-      ctx.globalAlpha = shade; ctx.fillStyle = c.accent; ctx.beginPath(); ctx.arc(p.tip.x, p.tip.y, (5.6 + 2 * p.glow) * scale, 0, TAU); ctx.fill();
-      ctx.globalAlpha = 0.45 * shade; ctx.strokeStyle = c.accent; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(p.tip.x, p.tip.y, (10 + 4 * p.glow + (p.glow > 0.8 ? 1.6 * Math.sin(b.time * 3) : 0)) * scale, 0, TAU); ctx.stroke();
+      ctx.globalAlpha = shade; ctx.fillStyle = c.accent; ctx.beginPath(); ctx.arc(p.tip.x, p.tip.y, (4 + 2.4 * p.glow) * scale, 0, TAU); ctx.fill();
+      ctx.globalAlpha = 0.45 * p.glow; ctx.strokeStyle = c.accent; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(p.tip.x, p.tip.y, (8 + 5 * p.glow + (p.glow > 0.8 ? 1.6 * Math.sin(b.time * 3) : 0)) * scale, 0, TAU); ctx.stroke();
     });
     ctx.globalAlpha = 1; ctx.fillStyle = c.core; ctx.beginPath(); ctx.arc(cx, cy, R * 0.046, 0, TAU); ctx.fill();
   }
