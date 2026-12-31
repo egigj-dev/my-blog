@@ -44,7 +44,7 @@
     </header>
 
     <main>
-        <article class="content" id="main-content">
+        <article class="content essay" id="main-content">
             <header class="article-header">
                 <span class="drawing" data-drawing="optimization"></span>
                 <div class="article-category">Optimization</div>
@@ -55,187 +55,107 @@
                 </div>
             </header>
 
-            <h2>Introduction</h2>
-            
-            <p>
+            <p class="lead">
                 Neural networks learn through gradient descent: compute gradients, update weights, repeat. But simple gradient descent is slow. For large networks training on massive datasets, slow means impractical.
             </p>
 
             <p>
-                Optimization techniques accelerate training by making gradient descent smarter. Some preprocess data, others adjust how gradients are applied, and some use adaptive learning rates. Together, they can substantially reduce training time and sometimes improve final performance, though the size of the effect depends on the problem.
+                Optimization techniques accelerate training by making gradient descent smarter. Some preprocess data, others adjust how gradients are applied, and some use adaptive learning rates. Together, they can substantially reduce training time and sometimes improve final performance, though the size of the effect depends on the problem. This article takes them in the order you meet them: the numbers that go in, the data behind each step, and then the step itself.
             </p>
 
-            <h2>Feature Scaling</h2>
+            <h2 id="data">Getting the numbers in shape</h2>
 
             <p>
-                When input features have vastly different scales (height in meters vs. age in years), gradient descent struggles. The loss function becomes elongated, forcing the optimizer to take smaller steps.
+                Speed starts with the data. When input features have vastly different scales (height in meters vs. age in years), gradient descent struggles: the loss function becomes elongated, forcing the optimizer to take smaller steps. Feature scaling evens this out. One way is <dfn>standardization</dfn>, which transforms each feature to have mean 0 and standard deviation 1:
             </p>
 
-            <h3>Standardization</h3>
-
-            <p>
-                Transform each feature to have mean 0 and standard deviation 1:
-            </p>
-
-            <div class="code-block">x_normalized = (x - mean) / std</div>
-
-            <p>
-                This puts all features on the same scale, allowing the optimizer to find the direction of steepest descent more directly.
-            </p>
-
-            <h3>Normalization</h3>
-
-            <p>
-                Scale features to a range, typically [0, 1]:
-            </p>
-
-            <div class="code-block">x_normalized = (x - min) / (max - min)</div>
-
-            <div class="pros-cons">
-                <div class="pros">
-                    <p class="panel-label"><strong>Advantages</strong></p>
-                    <ul>
-                        <li>Faster convergence</li>
-                        <li>Better gradient flow</li>
-                        <li>Simple to implement</li>
-                    </ul>
-                </div>
-                <div class="cons">
-                    <p class="panel-label"><strong>Disadvantages</strong></p>
-                    <ul>
-                        <li>Requires knowing data statistics</li>
-                        <li>Must be applied consistently</li>
-                    </ul>
-                </div>
+            <div class="equation">
+                <div><span>x<sub>normalized</sub></span><span>= <span class="over"><span>x − mean</span><span>std</span></span></span></div>
             </div>
 
-            <h2>Batch Normalization</h2>
-
             <p>
-                Feature scaling normalizes inputs. Batch normalization normalizes the activations at the layers where it is inserted, using mini-batch statistics during training and running averages at inference, then applies a learned scale and shift.
+                This puts all features on the same scale, allowing the optimizer to find the direction of steepest descent more directly. The other way is <dfn>normalization</dfn>, which scales features to a range, typically [0, 1]:
             </p>
 
-            <div class="code-block">y_normalized = (y - batch_mean) / sqrt(batch_var + epsilon)<br>output = gamma * y_normalized + beta&nbsp;&nbsp;# gamma and beta are learned</div>
-
-            <p>
-                Batch normalization keeps activations in favorable ranges and often allows higher learning rates and faster training. Its original motivation was reducing "internal covariate shift" (Ioffe &amp; Szegedy, 2015), but why it works is debated: Santurkar et al. (2018) argue that smoothing the optimization landscape matters more.
-            </p>
-
-            <div class="pros-cons">
-                <div class="pros">
-                    <p class="panel-label"><strong>Advantages</strong></p>
-                    <ul>
-                        <li>Faster training</li>
-                        <li>Reduces sensitivity to weight initialization</li>
-                        <li>Can have a mild regularizing effect</li>
-                        <li>Allows higher learning rates</li>
-                    </ul>
-                </div>
-                <div class="cons">
-                    <p class="panel-label"><strong>Disadvantages</strong></p>
-                    <ul>
-                        <li>Adds computational cost</li>
-                        <li>Behavior differs during training vs. testing</li>
-                        <li>Requires tracking running statistics</li>
-                    </ul>
-                </div>
+            <div class="equation">
+                <div><span>x<sub>normalized</sub></span><span>= <span class="over"><span>x − min</span><span>max − min</span></span></span></div>
             </div>
 
-            <h2>Mini-Batch Gradient Descent</h2>
-
             <p>
-                Strictly, stochastic gradient descent (SGD) computes gradients on one sample, which is noisy. Full-batch gradient descent computes gradients on all samples, which is stable but slow per update. In practice, and in library names, "SGD" usually means the mini-batch version below.
+                Both are simple to implement, and both bring better gradient flow and faster convergence. In return, you need to know the statistics of your data and apply the scaling consistently.
             </p>
 
             <p>
-                Mini-batch gradient descent splits the dataset into small batches (typically 32-256 samples) and updates weights based on each batch. This balances noise and stability.
+                Feature scaling normalizes the inputs, but only the inputs. <dfn>Batch normalization</dfn> carries the same idea into the network: it normalizes the activations at the layers where it is inserted, using mini-batch statistics during training and running averages at inference, then applies a learned scale and shift.
             </p>
 
-            <div class="highlight-box">
-                Batch size is a critical hyperparameter. Larger batches are more stable but require more memory. Smaller batches are noisier but allow more frequent updates.
+            <div class="equation">
+                <div><span>y<sub>normalized</sub></span><span>= <span class="over"><span>y − batch mean</span><span>√<span class="root">batch var + ε</span></span></span></span></div>
+                <div><span>output</span><span>= γ · y<sub>normalized</sub> + β <small>γ and β are learned</small></span></div>
             </div>
 
-            <h2>Momentum</h2>
-
             <p>
-                Standard gradient descent updates weights with the current gradient. Momentum adds history: it accumulates an exponentially decaying sum of past gradients.
+                Keeping activations in favorable ranges often allows higher learning rates and faster training. It also reduces sensitivity to weight initialization and can have a mild regularizing effect. Why it works is debated: its original motivation was reducing "internal covariate shift" (Ioffe &amp; Szegedy, 2015), while Santurkar et al. (2018) argue that smoothing the optimization landscape matters more. The price is some extra computation, running statistics to keep track of, and a layer that behaves differently during training and testing.
             </p>
 
-            <div class="code-block">velocity = beta * velocity + gradient<br>weights = weights - learning_rate * velocity</div>
+            <h2 id="batches">How much data per step</h2>
 
             <p>
-                Think of it as rolling a ball downhill. The ball builds speed in consistent directions, while oscillating components partly cancel. This often speeds convergence and can carry the optimizer across small bumps, but neither faster convergence nor escaping local minima is guaranteed.
+                Those batch statistics lead to the next choice: how many samples each update should look at. Strictly, stochastic gradient descent (SGD) computes gradients on one sample, which is noisy. Full-batch gradient descent computes gradients on all samples, which is stable but slow per update. <dfn>Mini-batch gradient descent</dfn> balances noise and stability: it splits the dataset into small batches (typically 32-256 samples) and updates weights based on each batch. In practice, and in library names, this is what "SGD" usually means.
             </p>
 
-            <div class="highlight-box">
-                β (typically 0.9) controls how much history to remember. Higher β means more momentum.
+            <p>
+                That makes batch size a critical hyperparameter. Larger batches are more stable but require more memory. Smaller batches are noisier but allow more frequent updates.
+            </p>
+
+            <h2 id="optimizers">From momentum to Adam</h2>
+
+            <p>
+                With the batch chosen, what remains is the step itself. Standard gradient descent updates weights with the current gradient alone. <dfn>Momentum</dfn> adds history: it accumulates an exponentially decaying sum of past gradients.
+            </p>
+
+            <div class="equation">
+                <div><span>velocity</span><span>= β · velocity + gradient</span></div>
+                <div><span>weights</span><span>= weights − learning rate · velocity</span></div>
             </div>
 
-            <h2>RMSProp</h2>
-
             <p>
-                RMSProp adapts the learning rate per parameter based on the magnitude of recent gradients. Parameters with large gradients get smaller updates (lower effective learning rate).
+                Think of it as rolling a ball downhill. The ball builds speed in consistent directions, while oscillating components partly cancel. How much history it remembers is controlled by β, typically 0.9, and a higher β means more momentum. This often speeds convergence and can carry the optimizer across small bumps, but neither faster convergence nor escaping local minima is guaranteed.
             </p>
 
-            <div class="code-block">rms = beta * rms + (1 - beta) * gradient²<br>weights = weights - learning_rate * gradient / (sqrt(rms) + epsilon)</div>
-
             <p>
-                This helps with parameters that consistently have large or small gradients, allowing the optimizer to use appropriate step sizes per parameter.
+                Momentum still applies one learning rate to every parameter. <dfn>RMSProp</dfn> adapts it per parameter, based on the magnitude of recent gradients, so parameters with large gradients get smaller updates (lower effective learning rate).
             </p>
 
-            <div class="pros-cons">
-                <div class="pros">
-                    <p class="panel-label"><strong>Advantages</strong></p>
-                    <ul>
-                        <li>Adaptive learning rates</li>
-                        <li>Works well in practice</li>
-                        <li>Handles different gradient magnitudes</li>
-                    </ul>
-                </div>
-                <div class="cons">
-                    <p class="panel-label"><strong>Disadvantages</strong></p>
-                    <ul>
-                        <li>More hyperparameters to tune</li>
-                        <li>More memory for storing running averages</li>
-                    </ul>
-                </div>
+            <div class="equation">
+                <div><span>rms</span><span>= β · rms + (1 − β) · gradient²</span></div>
+                <div><span>weights</span><span>= weights − learning rate · <span class="over"><span>gradient</span><span>√<span class="root">rms</span> + ε</span></span></span></div>
             </div>
 
-            <h2>Adam Optimizer</h2>
-
             <p>
-                Adam combines momentum and RMSProp. It maintains both a running average of gradients (momentum) and a running average of gradient magnitudes (adaptive learning rates).
+                This helps with parameters that consistently have large or small gradients, allowing the optimizer to use appropriate step sizes per parameter. It works well in practice, at the cost of more hyperparameters to tune and more memory for storing the running averages.
             </p>
 
-            <div class="code-block">t = t + 1  # initialize t=0, m=0, v=0<br>m = beta1 * m + (1 - beta1) * gradient<br>v = beta2 * v + (1 - beta2) * gradient²<br>m_hat = m / (1 - beta1^t)&nbsp;&nbsp;# bias correction<br>v_hat = v / (1 - beta2^t)&nbsp;&nbsp;# m and v start at zero<br>weights = weights - learning_rate * m_hat / (sqrt(v_hat) + epsilon)</div>
-
             <p>
-                Adam is a very widely used optimizer and a reasonable default across many architectures and datasets, although the learning rate often still needs tuning. Because m and v start at zero, the bias-correction step above stops early estimates from being too small.
+                <dfn>Adam</dfn> combines the two. It maintains both a running average of gradients (momentum) and a running average of gradient magnitudes (adaptive learning rates). Because both start at zero, it adds a bias-correction step that stops early estimates from being too small.
             </p>
 
-            <div class="pros-cons">
-                <div class="pros">
-                    <p class="panel-label"><strong>Advantages</strong></p>
-                    <ul>
-                        <li>Often fast early progress</li>
-                        <li>Robust to different problems</li>
-                        <li>Widely supported and used</li>
-                        <li>Reasonable default hyperparameters</li>
-                    </ul>
-                </div>
-                <div class="cons">
-                    <p class="panel-label"><strong>Disadvantages</strong></p>
-                    <ul>
-                        <li>L2 added to the gradient interacts poorly with adaptive scaling; prefer AdamW for weight decay</li>
-                        <li>Requires more memory</li>
-                        <li>Sometimes performs worse than SGD + momentum on some tasks</li>
-                    </ul>
-                </div>
+            <div class="equation">
+                <div><span>t</span><span>= t + 1 <small>t, m and v start at 0</small></span></div>
+                <div><span>m</span><span>= β<sub>1</sub> · m + (1 − β<sub>1</sub>) · gradient</span></div>
+                <div><span>v</span><span>= β<sub>2</sub> · v + (1 − β<sub>2</sub>) · gradient²</span></div>
+                <div><span><span class="hat">m</span></span><span>= m / (1 − β<sub>1</sub><sup>t</sup>) <small>bias correction</small></span></div>
+                <div><span><span class="hat">v</span></span><span>= v / (1 − β<sub>2</sub><sup>t</sup>) <small>bias correction</small></span></div>
+                <div><span>weights</span><span>= weights − learning rate · <span class="over"><span><span class="hat">m</span></span><span>√<span class="root"><span class="hat">v</span></span> + ε</span></span></span></div>
             </div>
 
-            <div class="highlight-box">
-                Common defaults, from the Adam paper: learning_rate=0.001, beta1=0.9, beta2=0.999, epsilon=1e-8.
-            </div>
+            <p>
+                Adam is a very widely used and widely supported optimizer, and a reasonable default across many architectures and datasets: robust to different problems, and often fast in its early progress. Its common defaults, from the Adam paper, are a learning rate of 0.001, β<sub>1</sub> = 0.9, β<sub>2</sub> = 0.999 and ε = 1e-8, although the learning rate often still needs tuning. It does require more memory, and on some tasks it sometimes performs worse than SGD with momentum. For weight decay, prefer AdamW, because L2 added to the gradient interacts poorly with adaptive scaling.
+            </p>
+
+            <p>
+                The differences are easier to see than to describe. Below, all four start from the same point on the same surface, each following its own rule.
+            </p>
 
             <div class="viz" id="lv">
                 <div class="viz-bar">
@@ -264,23 +184,25 @@
                 <strong>The optimizers are not.</strong> Each runs its real update rule on the analytic gradient of that surface, so every difference you see is produced by the algorithm itself. Try the <em>Plateau</em> start to watch SGD stall where Adam does not &mdash; then try <em>Shallow</em>, where the adaptive methods settle for a worse minimum than plain SGD.</p>
             </div>
 
-            <h2>Learning Rate Decay</h2>
+            <h2 id="decay">Slowing down</h2>
 
             <p>
-                A fixed learning rate can be too aggressive early in training and too conservative late in training. Learning rate decay reduces the learning rate over time.
+                Every one of these rules multiplies by a learning rate, and so far it has stayed fixed. A fixed learning rate can be too aggressive early in training and too conservative late in training. <dfn>Learning rate decay</dfn> reduces it over time:
             </p>
 
-            <div class="code-block">learning_rate = initial_lr * decay_rate^epoch</div>
+            <div class="equation">
+                <div><span>learning rate</span><span>= initial rate · decay rate<sup>epoch</sup></span></div>
+            </div>
 
             <p>
-                With decay, the optimizer takes larger steps initially to explore the loss landscape, then smaller steps to fine-tune weights. This often results in better final solutions.
+                With decay, the optimizer takes larger steps initially to explore the loss landscape, then smaller steps to fine-tune weights, which often results in better final solutions. The formula above is exponential decay, which reduces the rate by a fixed percentage each epoch. Step decay reduces it by a factor every N epochs, and cosine decay follows a cosine curve.
             </p>
+
+            <h2 id="pipeline">Putting it together</h2>
 
             <p>
-                Common strategies include exponential decay (reduce by a fixed percentage each epoch), step decay (reduce by a factor every N epochs), and cosine decay (follow a cosine curve).
+                In practice, each technique has its own place along the way, from preparing the data to the last epochs of training:
             </p>
-
-            <h2>Practical Pipeline</h2>
 
             <table class="comparison-table">
                 <thead>
@@ -314,28 +236,17 @@
                 </tbody>
             </table>
 
-            <h3>Recommended Training Setup</h3>
-
             <p>
-                Start with: standardized features + mini-batch (32-256) + Adam optimizer (lr=0.001) + batch normalization.
+                Start with standardized features, mini-batches of 32-256, the Adam optimizer at a learning rate of 0.001, and batch normalization. If the loss oscillates or diverges, lower the learning rate first, then consider momentum or a decay schedule. If the model underfits, check for bugs, tune the learning rate, train longer, or use a larger model. If it overfits, apply <a href="regularization-techniques.html">regularization</a>, which has an article of its own. Larger batches can increase throughput on suitable hardware, but they do not automatically train a better model.
             </p>
 
             <p>
-                If the loss oscillates or diverges, lower the learning rate first, then consider momentum or a decay schedule. If underfitting, check for bugs, tune the learning rate, train longer, or use a larger model. If overfitting, apply regularization (covered in another article). Larger batches can increase throughput on suitable hardware, but they do not automatically train a better model.
+                Modern optimization isn't just about gradient descent. It's about preprocessing data, using adaptive learning rates, normalizing layer activations, and decaying learning rates over time. These techniques can make the difference between a network that barely trains and one that trains well.
             </p>
 
-            <div class="conclusion">
-                <h2>Conclusion</h2>
-                <p>
-                    Modern optimization isn't just about gradient descent—it's about preprocessing data, using adaptive learning rates, normalizing layer activations, and decaying learning rates over time.
-                </p>
-                <p>
-                    These techniques can make the difference between a network that barely trains and one that trains well. Adam with batch normalization is a common starting point, not a universal answer: SGD with momentum remains competitive on many vision tasks, and batch norm behaves poorly with very small batches.
-                </p>
-                <p>
-                    But these aren't one-size-fits-all. Different problems may require different approaches. The key is understanding what each technique does and when to apply it.
-                </p>
-            </div>
+            <p>
+                But they aren't one-size-fits-all. Adam with batch normalization is a common starting point, not a universal answer: SGD with momentum remains competitive on many vision tasks, and batch norm behaves poorly with very small batches. Different problems may require different approaches. The key is understanding what each technique does and when to apply it.
+            </p>
         </article>
     </main>
 

@@ -116,6 +116,36 @@ pre code, .code-block code { padding: 0; background: none; font-size: inherit; }
 .image-placeholder { margin-block: 28px; }
 .image-placeholder img { width: 100%; }
 
+/* An article as one piece of writing: no boxes around words, formulas set like in a book,
+   and open space instead of outlines. The figure and the table sit in the text, not in frames. */
+.essay { font-size: 19px; line-height: 1.7; }
+.essay > * { max-width: 660px; }
+.essay > .viz { max-width: 860px; }
+.essay > .comparison-table { max-width: 660px; }
+.essay p { margin-bottom: 22px; }
+.essay .lead { margin-bottom: 28px; font-size: clamp(21px, 2.4vw, 25px); font-weight: 330; line-height: 1.5; text-wrap: pretty; }
+.essay h2 { margin: 68px auto 18px; font-size: clamp(25px, 2.8vw, 31px); }
+dfn { font-weight: 520; }
+.equation { overflow-x: auto; margin-block: 26px 28px; padding-left: 28px; font-size: 20px; font-style: italic; line-height: 1.4; }
+.equation > div { display: table-row; }
+.equation > div > span { display: table-cell; white-space: nowrap; padding: 6px 5px; vertical-align: middle; }
+.equation > div > span:first-child { text-align: right; }
+.equation sub, .equation sup { font-size: .68em; line-height: 0; }
+.equation small { margin-left: 22px; color: var(--soft); font-size: 16px; }
+.over { display: inline-block; margin-left: 2px; text-align: center; vertical-align: middle; }
+.over > * { display: block; padding: 2px 6px; }
+.over > :last-child { border-top: 1px solid currentColor; }
+.hat { position: relative; }
+.hat::after { content: "\02C6"; position: absolute; left: .1em; top: -.42em; }
+.root { padding: 1px 2px 0; border-top: 1px solid currentColor; }
+.essay .comparison-table { margin-block: 32px 36px; border: 0; border-radius: 0; font-size: 17px; }
+.essay .comparison-table th { padding: 0 20px 10px 0; background: none; }
+.essay .comparison-table td { padding: 12px 20px 12px 0; }
+.essay .viz { margin-block: 36px 60px; border: 0; border-radius: 0; }
+.essay .viz > * + *, .essay .viz-pane + .viz-pane { border: 0; }
+.essay .viz-bar, .essay .viz-readout { padding-inline: 0; }
+.essay .viz-note { max-width: 660px; margin-inline: auto; padding: 8px 0 0; }
+
 /* Interactive figures. All of them share this frame:
      .viz > .viz-bar, .viz-panels > .viz-pane, .viz-readout, .viz-note */
 .viz { margin-block: 40px; overflow: hidden; }
@@ -181,4 +211,9 @@ pre code, .code-block code { padding: 0; background: none; font-size: inherit; }
     .bar { flex-wrap: wrap; }
     .bar nav { order: 3; flex-basis: 100%; }
     .code-block { padding: 16px 18px; font-size: 13px; }
+    .essay { font-size: 18px; }
+    .essay h2 { margin-top: 54px; }
+    .equation { padding-left: 0; font-size: 17px; }
+    .equation > div > span { padding-inline: 3px; }
+    .equation small { display: block; margin-left: 14px; font-size: 15px; }
 }
